@@ -228,14 +228,16 @@ def internal_sub_langs(video, mkvmerge, ffprobe):
     return None
 
 
-def collect_files(root, categories, mkvmerge, ffprobe, unreadable=None):
-    """Walks the tree and returns a list of (category, file_path, detail)."""
+def collect_files(root, categories, mkvmerge, ffprobe, unreadable=None, skip=""):
+    """Walks the tree and returns a list of (category, file_path, detail). `skip` is the
+    quarantine root: files already moved aside must never be picked up again."""
     findings = []
     cache = {}
+    skip = os.path.realpath(skip) if skip else ""
     for folder, dirs, files in os.walk(root):
         dirs[:] = [k for k in dirs
-                        if k not in ("#recycle", "@eaDir")
-                        and k != "Removed Subs"]
+                        if k not in ("#recycle", "@eaDir", "Removed Subs")
+                        and os.path.realpath(os.path.join(folder, k)) != skip]
         for name in files:
             if not name.lower().endswith(".srt"):
                 continue
@@ -287,6 +289,8 @@ def main():
                         "orphaned,redundant. subs_folder must be asked for explicitly")
     p.add_argument("--quarantine", default=DEFAULT_QUARANTINE,
                    help="where the files are moved (default: %s)" % DEFAULT_QUARANTINE)
+    p.add_argument("--skip", default="",
+                   help="a folder never to walk into: the quarantine root, wherever it is")
     p.add_argument("--permanent", action="store_true",
                    help="delete the files instead of moving them to quarantine (needs --apply). Cannot be undone.")
     p.add_argument("--limit", type=int, default=0,
@@ -323,7 +327,7 @@ def main():
     print()
 
     unreadable = []
-    findings = collect_files(args.root, categories, mkvmerge, ffprobe, unreadable)
+    findings = collect_files(args.root, categories, mkvmerge, ffprobe, unreadable, args.skip)
     if unreadable:
         # "Found 3 files" on its own reads as "the rest are clean", which is not what
         # happened: these could not be read, so nothing was decided about them.

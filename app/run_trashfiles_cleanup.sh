@@ -24,7 +24,7 @@ esac
   echo "${MEDIA_ROOTS:-${MEDIA_ROOT:-/volume1/PlexMedia}}" | tr ':' '\n' | while read -r ROOT; do
     [ -n "$ROOT" ] || continue
     echo "root: $ROOT"
-    python3 "$APP_DIR/manual_trashfiles_cleanup.py" --category "${TRASH_CATEGORIES:-orphaned}" --root "$ROOT" --quarantine "${QUARANTINE:-/volume1/PlexMedia/Removed Subs}/${QUARANTINE_TRASH:-flaggarr_trashfiles}" $EXTRA
+    python3 "$APP_DIR/manual_trashfiles_cleanup.py" --category "${TRASH_CATEGORIES:-orphaned}" --root "$ROOT" --skip "${QUARANTINE:-/volume1/PlexMedia/Removed Subs}" --quarantine "${QUARANTINE:-/volume1/PlexMedia/Removed Subs}/${QUARANTINE_TRASH:-flaggarr_trashfiles}" $EXTRA
   done
   echo
 } >> "$LOGFILE" 2>&1

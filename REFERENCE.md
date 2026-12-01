@@ -217,13 +217,11 @@ runs) for five minutes before trying the stream again. Hidden tabs, the other
 pages and guest pages fetch nothing on their own; a Refresh link in the menu
 fetches on demand.
 
-`settings.json` is the source of everything. `settings_env.py` turns it into
-the environment variables the scripts read, and the `run_` wrappers pick that
+`settings.json` is the source of everything. `settings_env.py` prints the
+environment the page builds for a job (`ui.script_env()`), and the `run_` wrappers pick that
 up with `eval "$(python3 /app/settings_env.py)"`. The rules, the alternative
 set and both library roots are all in there, so a wrapper started by hand or
-from cron behaves as the page does. The one thing only the page can supply is
-`FLAGGARR_TAG_MAP`, the folder-to-tag file, because it has to be written out
-before a script can read it.
+from cron behaves as the page does, the tag map included.
 
 ### auto_set_mkv_defaultflags.sh
 One file at a time. Reads the file with `mkvmerge -J`, asks track_rules.py what

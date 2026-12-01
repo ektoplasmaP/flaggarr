@@ -218,9 +218,8 @@ that is switched off change nothing, and that account follows your settings.
       docker exec flaggarr sh /app/run_trashfiles_cleanup.sh apply
 
   `apply` moves files to quarantine, `delete` removes them for good, and
-  anything else is a dry run. Started this way the job only covers **Media
-  root**: a separately configured movie or series path is skipped unless you
-  pass `MEDIA_ROOTS` yourself.
+  anything else is a dry run. Started this way the job reads the same settings
+  as from the page, library paths included.
 * The About page links to README.md, REFERENCE.md and DEFAULTS.md on GitHub,
   so the documentation you read is always the current one.
 
