@@ -22,7 +22,7 @@ import subprocess
 import threading
 from datetime import datetime
 
-VERSION = "0.86.12.3"          # shown in the footer. Bumped on every delivered change, whatever file.
+VERSION = "0.86.12.4"          # shown in the footer. Bumped on every delivered change, whatever file.
 
 # The program lives in the image (/app), everything this installation owns lives
 # in the mounted volume (/config): settings, logs, backups.
@@ -705,6 +705,7 @@ def script_env(s=None):
         d[k.upper() + "_NAMES"] = names_from_codes(s[k])
     d["UNWANTED_LANGS"] = " ".join(ISO1.get(k, k) for k in s["unwanted_langs"].split())   # 639-1 for the cleanup script
     d["TRASH_CATEGORIES"] = ",".join([k for k in d.get("TRASH_CATEGORIES", "").split(",") if k in TRASH_CATEGORIES]) or "orphaned"
+    d["MEDIA_ROOT"] = MEDIA_ROOT_()                      # the mount, as the page shows it - not the old setting
     d["MEDIA_ROOTS"] = ":".join(MEDIA_ROOTS_())          # the .sh scripts loop over these
     d["MKV_FLAGS_AUDIO"] = "1" if s.get("mkv_flags_audio", True) else "0"
     d["MKV_FLAGS_SUBS"] = "1" if s.get("mkv_flags_subs", True) else "0"
@@ -1322,6 +1323,11 @@ def roots_state():
     return out
 
 
+def library_roots():
+    """Every folder a file may come from: what compose mounted, or the Media root setting when nothing is."""
+    return [m.rstrip("/") for m in mounted_media()] or [MEDIA_ROOT_()]
+
+
 def MEDIA_ROOTS_():
     """The library paths to walk: Radarr's and Sonarr's when they are set, otherwise the one Media root."""
     s = read_settings()
@@ -1330,7 +1336,7 @@ def MEDIA_ROOTS_():
         p = str(s.get(k) or "").rstrip("/")
         if p and p not in out:
             out.append(p)
-    return out or [m.rstrip("/") for m in mounted_media()] or [MEDIA_ROOT_()]
+    return out or library_roots()
 CATEGORY_NAMES = {"orphaned": "orphaned", "subs_folder": "subs folder", "redundant": "redundant",
                   "foraldralos": "orphaned", "subsmapp": "subs folder", "overflodig": "redundant"}   # Swedish names in old manifests
 _mkv_cache = {"ts": 0, "count": None, "video": None}

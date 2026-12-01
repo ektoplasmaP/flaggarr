@@ -7,9 +7,9 @@ back. The page a setting lives on is given in brackets, and the few settings
 with no field anywhere say so in their row.
 
 The values below are the ones in `app/ui.py` (`DEFAULTS`). `app/settings_env.py`
-carries the same values for scripts started outside the page, so a wrapper run
-by hand or from cron sees what the page sees. Change them in those two files if
-you fork the project and want other factory settings; change them on the page if
+prints the same environment the page builds, so a wrapper run by hand or from
+cron sees what the page sees. Change them in `app/ui.py` if you fork the project
+and want other factory settings; change them on the page if
 you just want other settings.
 
 Language codes are ISO 639-2, space separated (`swe eng`). `orig` stands for the
@@ -85,8 +85,8 @@ Everything else can stay as it is.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `media_root` | `/volume1/PlexMedia` | the path an import must be under, or it is dropped. No field on the page: the library walks use the detected media mount instead, and fall back to this only when nothing looks like one |
-| `movies_root` / `series_root` | empty | Radarr's / Sonarr's library path. Empty falls back to the detected mounts first, and to `media_root` only if there are none. These reach the cleanup job from the page alone, so a wrapper run by hand ignores them |
+| `media_root` | `/volume1/PlexMedia` | no field on the page. Imports and the library walks use the folders docker compose mounted, and fall back to this only when nothing looks like a media mount |
+| `movies_root` / `series_root` | empty | Radarr's / Sonarr's library path. Empty falls back to the detected mounts first, and to `media_root` only if there are none. |
 | `use_quarantine` | on | off: the cleanup jobs delete straight away |
 | `quarantine` | `<media root>/Removed Subs` | where removed files go, with a manifest so they can be restored. The Default button offers it beside your own library, so the literal value only matches an install mounted at `/volume1/PlexMedia` |
 | `quarantine_trash` | `flaggarr_trashfiles` | subfolder for Remove trash files |

@@ -146,18 +146,15 @@ def plex(count=0):
         cmd.append("--audio-only")
     if not inst["plex_audio"]:
         cmd.append("--subs-only")
-    r = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, **ui.script_env()))
     changed = lambda out: int((re.search(r"Changed (\d+) titles?", out or "") or [0, 0])[1])   # the script's own summary line
-    if r.returncode == 0:
-        log("plex-pick: done, %d selections set (%d files in the batch, checked %d most recent)" % (changed(r.stdout), count, n))
-    else:
-        log("plex-pick: ERROR " + (r.stdout + r.stderr).strip())
-    for uname, uenv in ui.user_runs():           # once more per custom user profile, with that account’s token
+    tail = " (%d files in the batch, checked %d most recent)" % (count, n)
+    for uname, uenv in [("", ui.script_env())] + ui.user_runs():   # yours, then once per shared account with its own token
+        tag = " (%s)" % uname if uname else ""
         r = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, **uenv))
         if r.returncode == 0:
-            log("plex-pick (%s): done, %d selections set" % (uname, changed(r.stdout)))
+            log("plex-pick%s: done, %d selections set%s" % (tag, changed(r.stdout), "" if uname else tail))
         else:
-            log("plex-pick (%s): ERROR " % uname + (r.stdout + r.stderr).strip())
+            log("plex-pick%s: ERROR " % tag + (r.stdout + r.stderr).strip())
 
 
 def _plex_worker():
@@ -219,8 +216,10 @@ def handle_import(data):
         log(h + " - no file in the call")
         return
     done_paths = []
+    roots = [os.path.realpath(r) for r in ui.library_roots()]
     for p, lang in hits:
-        if not p.startswith(ui.read_settings()["media_root"].rstrip("/") + "/"):   # Media -> Media root
+        real = os.path.realpath(p)                        # a "/../" in the path cannot walk out of the library
+        if not any(real.startswith(r + "/") for r in roots):
             log("outside the media root, skipping: " + p)
         elif not p.lower().endswith(".mkv"):
             andelse = os.path.splitext(p)[1].lower()
