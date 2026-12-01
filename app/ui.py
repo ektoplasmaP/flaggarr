@@ -22,7 +22,7 @@ import subprocess
 import threading
 from datetime import datetime
 
-VERSION = "0.86.12.2"          # shown in the footer. Bumped on every delivered change, whatever file.
+VERSION = "0.86.12.3"          # shown in the footer. Bumped on every delivered change, whatever file.
 
 # The program lives in the image (/app), everything this installation owns lives
 # in the mounted volume (/config): settings, logs, backups.
@@ -1412,7 +1412,7 @@ def reset_settings():
 def reset_everything(log=None):
     """Back to a clean slate: the preferences, the connections and the sign-in all go.
     A backup is written first, so the old settings are never lost for good.
-    A fresh random password for admin ends up in config/NEW_PASSWORD.txt.
+    A fresh random password ends up in config/NEW_PASSWORD.txt.
     False when the backup could not be written: the docstring above is a promise,
     so nothing is thrown away when it cannot be kept."""
     if not make_backup():
