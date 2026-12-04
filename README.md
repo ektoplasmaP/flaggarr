@@ -47,6 +47,11 @@ re-read the folder, and corrects the track Plex has saved for that title. The
 last step covers what the mark cannot: external .srt files, mp4, m4v and mov,
 and titles Plex had already made a choice for.
 
+The mark in the file is the same for everyone. The choice in Plex is saved per
+account, and flaggarr sets it once for you and once for each person you share
+your server with, by their own rules. Four people can watch the same film and
+each get their own audio and subtitles.
+
 A weekly pass over the whole library catches anything that was missed, and can
 also set the Plex selections again for every title. Two
 cleanup jobs remove subtitle files in languages nobody wants and the leftovers
@@ -54,6 +59,46 @@ Radarr and Sonarr leave behind.
 
 The settings all live on a web page on port 8899. `compose.yaml` holds the
 things a web page cannot set: the mounts, the port and the user.
+
+## Everyone who shares your Plex server
+
+The flags inside the files are the same for everyone, but the track Plex saves
+is per account. So every person your server is shared with can have rules of
+their own, and flaggarr applies them for that account after it has applied
+yours. A child who only wants dubbed audio, a partner who reads a different
+language, a parent who needs subtitles on everything: each gets what they
+asked for, on every device they sign in to, and nobody has to touch a menu.
+
+They set it up themselves. On the sign-in page, **Continue with Plex** takes a
+plex.tv PIN, so no password ever reaches flaggarr, and shows them one page of
+their own and nothing else. Six questions:
+
+1. **Hearing** - hard of hearing? Subtitles on for every language, and the
+   hearing-impaired version first when there is one.
+2. **Languages** - the languages they understand, in order.
+3. **Audio** - original language, or dubbed into theirs.
+4. **Subtitles** - only when the film is foreign, always, or never.
+5. **Forced** - forced lines only when there is no full track, or also for
+   languages they understand.
+6. **Finish** - a summary, with *I'm happy with this* or *Fine-tune*.
+
+**Fine-tune** opens the full editor, the same per-language tables, subtitle
+types and codec rules you have, with their answers already filled in. A link
+on the first screen, *Just use the administrator's defaults*, keeps their
+profile off, and they follow your settings. Coming back later lands on a page
+that shows what is saved, with *Start over*, *View summary* and *Fine-tune*.
+
+You see all of it on the **Users** page: every account the server is shared
+with, which ones set themselves up and when, and the profile behind each card.
+You can edit a profile, which asks first since the account is not told, reset
+one to follow your settings again, or reset all of them. Two settings under
+Tracks reach every account whatever their profile says: **Never use
+image-based subtitles** and **Use tag rules for all users**. **Demo mode**
+walks through the guest page in a sandbox where nothing is saved, so you can
+see what they will see.
+
+A profile only takes effect once it is enabled. Answers filled in on a profile
+that is switched off change nothing, and that account follows your settings.
 
 ## Install
 
@@ -169,46 +214,6 @@ and so looks local. That is the reason the switch starts on rather than off.
 
 Forgot the password? Create an empty file `config/RESET_PASSWORD` and the next
 request sets a fresh random password, written to `config/NEW_PASSWORD.txt`.
-
-## Everyone who shares your Plex server
-
-The flags inside the files are the same for everyone, but the track Plex saves
-is per account. So every person your server is shared with can have rules of
-their own, and flaggarr applies them for that account after it has applied
-yours. A child who only wants dubbed audio, a partner who reads a different
-language, a parent who needs subtitles on everything: each gets what they
-asked for, on every device they sign in to, and nobody has to touch a menu.
-
-They set it up themselves. On the sign-in page, **Continue with Plex** takes a
-plex.tv PIN, so no password ever reaches flaggarr, and shows them one page of
-their own and nothing else. Six questions:
-
-1. **Hearing** - hard of hearing? Subtitles on for every language, and the
-   hearing-impaired version first when there is one.
-2. **Languages** - the languages they understand, in order.
-3. **Audio** - original language, or dubbed into theirs.
-4. **Subtitles** - only when the film is foreign, always, or never.
-5. **Forced** - forced lines only when there is no full track, or also for
-   languages they understand.
-6. **Finish** - a summary, with *I'm happy with this* or *Fine-tune*.
-
-**Fine-tune** opens the full editor, the same per-language tables, subtitle
-types and codec rules you have, with their answers already filled in. A link
-on the first screen, *Just use the administrator's defaults*, keeps their
-profile off, and they follow your settings. Coming back later lands on a page
-that shows what is saved, with *Start over*, *View summary* and *Fine-tune*.
-
-You see all of it on the **Users** page: every account the server is shared
-with, which ones set themselves up and when, and the profile behind each card.
-You can edit a profile, which asks first since the account is not told, reset
-one to follow your settings again, or reset all of them. Two settings under
-Tracks reach every account whatever their profile says: **Never use
-image-based subtitles** and **Use tag rules for all users**. **Demo mode**
-walks through the guest page in a sandbox where nothing is saved, so you can
-see what they will see.
-
-A profile only takes effect once it is enabled. Answers filled in on a profile
-that is switched off change nothing, and that account follows your settings.
 
 ## Notes
 
