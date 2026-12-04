@@ -22,7 +22,7 @@ import subprocess
 import threading
 from datetime import datetime
 
-VERSION = "0.86.12.4"          # shown in the footer. Bumped on every delivered change, whatever file.
+VERSION = "0.86.12.5"          # shown in the footer. Bumped on every delivered change, whatever file.
 
 # The program lives in the image (/app), everything this installation owns lives
 # in the mounted volume (/config): settings, logs, backups.
@@ -71,6 +71,7 @@ DEFAULTS = {
     "weekly_on": True,
     "use_quarantine": True,                             # off: the cleanup jobs delete straight away
     "weekly_cleanup": False,                            # quarantine pass before the weekly flag run
+    "weekly_plex": False,                               # Plex selections for the whole library after the weekly flag run
     "weekly_day": 6,
     "weekly_time": "06:00",
     # media
@@ -111,7 +112,7 @@ DEFAULTS = {
     "log_max_lines": 20000,                          # the listener log is trimmed to this once it grows 1.5x
     "job_log_max_mb": 2,                             # a job log is capped by size, not by line count
 }
-SWITCHES = ("alt_tag_radarr", "alt_tag_sonarr", "tag_all_users", "quickstart_done", "listener", "mkv_flags_audio", "mkv_flags_subs", "plex_rescan", "plex_audio", "plex_subs", "weekly_on", "weekly_cleanup", "use_quarantine", "auth_lan", "signout_on", "users_no_image_subs", "mp4_plex_select", "m4v_plex_select", "mov_plex_select", "mkv_plex_select", "brute_on")
+SWITCHES = ("alt_tag_radarr", "alt_tag_sonarr", "tag_all_users", "quickstart_done", "listener", "mkv_flags_audio", "mkv_flags_subs", "plex_rescan", "plex_audio", "plex_subs", "weekly_on", "weekly_cleanup", "weekly_plex", "use_quarantine", "auth_lan", "signout_on", "users_no_image_subs", "mp4_plex_select", "m4v_plex_select", "mov_plex_select", "mkv_plex_select", "brute_on")
 # Languages the page can choose from - the same list as LANGUAGE_CODES in auto_set_plex_defaults.py.
 # (name as Plex uses it, ISO 639-2 code as the mkv flag uses it)
 LANGUAGES = [("english", "eng"), ("swedish", "swe"), ("norwegian", "nor"), ("danish", "dan"),
@@ -267,6 +268,8 @@ def read_settings():
         d = {}
     if d and "quickstart_done" not in d:
         d["quickstart_done"] = True                # an installation that already has settings is not a first run
+    if d and "weekly_plex" not in d:
+        d["weekly_plex"] = bool(d.get("weekly_cleanup"))   # Clean up first used to bring the Plex pass with it
     for k in SWITCHES:
         if k in d:
             s[k] = bool(d[k])
@@ -1256,13 +1259,14 @@ def start_scheduler(log):
                 stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
                 if s.get("weekly_on") and _weekly_due(s) and _schedule_time["last_run"] != stamp:
                     _schedule_time["last_run"] = stamp
+                    chain = [("weekly", "apply")]
                     if s.get("weekly_cleanup"):
                         clean = "apply" if s.get("use_quarantine", True) else "delete"
-                        log("weekly check scheduled run, cleanup first (%s)" % ("quarantine" if clean == "apply" else "delete"))
-                        run_chain([("trash", clean), ("langs", clean), ("weekly", "apply"), ("plex", "apply")], log)
-                    else:
-                        log("weekly check scheduled run")
-                        run_job("weekly", "apply", log)
+                        chain = [("trash", clean), ("langs", clean)] + chain
+                    if s.get("weekly_plex"):
+                        chain.append(("plex", "apply"))         # picks up subtitles Bazarr fetched after the import
+                    log("weekly check scheduled run: " + ", ".join(job_label(n) for n, _ in chain))
+                    run_job("weekly", "apply", log) if len(chain) == 1 else run_chain(chain, log)   # alone it may queue behind a cleanup
                 time.sleep(20)
             except Exception as e:
                 try:

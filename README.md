@@ -25,9 +25,10 @@ file as it arrives, and corrects the choice Plex has saved.
 - **Radarr** (films) and **Sonarr** (series) - the programs that download and
   file your library. They tell flaggarr when a file has arrived, and which
   language it was made in. Without them nothing triggers.
-- **Bazarr** - optional. It fetches subtitles for Radarr and Sonarr. flaggarr
-  only needs it for the cleanup job that removes subtitle files in languages
-  you do not want; everything else works without it.
+- **Bazarr** - optional. It fetches subtitles for Radarr and Sonarr. When it
+  tells flaggarr about each subtitle it fetches (step 7 below), the new
+  subtitle is picked in Plex right away. The cleanup job that removes subtitle
+  files in languages you do not want also reads its tags from Bazarr.
 - **Docker** - flaggarr runs as one container, next to the others.
 
 Nothing in the code is tied to one kind of host, but the default paths and the
@@ -46,7 +47,8 @@ re-read the folder, and corrects the track Plex has saved for that title. The
 last step covers what the mark cannot: external .srt files, mp4, m4v and mov,
 and titles Plex had already made a choice for.
 
-A weekly pass over the whole library catches anything that was missed. Two
+A weekly pass over the whole library catches anything that was missed, and can
+also set the Plex selections again for every title. Two
 cleanup jobs remove subtitle files in languages nobody wants and the leftovers
 Radarr and Sonarr leave behind.
 
@@ -76,6 +78,11 @@ things a web page cannot set: the mounts, the port and the user.
 6. In Radarr and Sonarr, add the webhook address shown under Automation, with
    the triggers On Import and On Upgrade. On Rename works too, which is worth
    having after a library reorganisation.
+7. If you use Bazarr, paste the command shown under Automation -> Listener ->
+   Bazarr into Bazarr -> Settings -> Subtitles -> Post-processing and tick it
+   on. Bazarr often finds subtitles hours after the import; with this, each one
+   is picked in Plex a minute after Bazarr fetches it, instead of at the next
+   weekly run.
 
 Nothing is written to your library until you say so: every job has a dry run.
 The cleanup jobs follow the **Use quarantine** switch on the Cleanup page. On,

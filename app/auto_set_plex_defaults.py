@@ -389,6 +389,9 @@ def main():
                    help="only look at the N most recently added titles per library "
                         "instead of all of them. Fast - meant for calls from "
                         "Radarr/Sonarr on import.")
+    p.add_argument("--file", action="append", default=[], metavar="PATH",
+                   help="only this video file (may be given more than once) - used when Bazarr "
+                        "has just fetched a subtitle for a title that is no longer recently added")
     p.add_argument("--wait", type=int, default=0, metavar="SEC",
                    help="wait this many seconds before starting, so Plex has time "
                         "to index a freshly imported file")
@@ -440,7 +443,29 @@ def main():
 
         return emit
 
+    targets = set(args.file)
     for d in sections["MediaContainer"].get("Directory", []):
+        if targets:
+            kind = {"movie": 1, "show": 4}.get(d.get("type"))    # 4 = every episode in one listing
+            if not kind:
+                continue
+            slog = section(d["title"])
+            listing = plex(env["PLEX_URL"], env["PLEX_TOKEN"], "/library/sections/%s/all" % d["key"], type=kind)
+            for item in listing["MediaContainer"].get("Metadata", []):
+                files = [pt.get("file") for md in item.get("Media", []) for pt in md.get("Part", [])]
+                if not targets.intersection(files):
+                    continue
+                m = plex(env["PLEX_URL"], env["PLEX_TOKEN"], "/library/metadata/%s" % item["ratingKey"],
+                         includeMediaStreams=1)["MediaContainer"]["Metadata"][0]
+                name_ = ("%s %sx%s" % (m.get("grandparentTitle", "?"), m.get("parentIndex"), m.get("index"))
+                         if m.get("type") == "episode" else m.get("title", "?"))
+                for media in m.get("Media", []):
+                    for part in media.get("Part", []):
+                        if part.get("file") in targets:
+                            changed += handle(env["PLEX_URL"], env["PLEX_TOKEN"], name_, part,
+                                              karta.get(part.get("file")), args.apply, slog,
+                                              unknown_langs, args.audio_only, args.subs_only)
+            continue
         if args.recent:
             slog = section("%s (%d most recently added)" % (d["title"], args.recent))
             for name_, part in recently_added(env, d["key"], args.recent):

@@ -132,22 +132,33 @@ def plex_rescan_folder(folder):
     log("plex-scan: no Plex section found for " + folder)
 
 
-def plex(count=0):
+def plex(count=0, files=()):
+    """The Plex selection for every account: the most recently added titles after an import
+    (count), or exactly the given files after Bazarr fetched a subtitle for them."""
     if not os.path.isfile(PLEXPICK):
         log("not found: " + PLEXPICK)
         return
-    # As many as came in with the batch plus the margin, never fewer than the
-    # configured minimum. Plex "recentlyAdded" is sorted by when it was added,
-    # so the margin covers anything Plex added on its own meanwhile.
     inst = ui.read_settings()
-    n = max(inst["recent_min"], count + inst["margin"])
-    cmd = ["python3", PLEXPICK, "--apply", "--recent", str(n)]
-    if not inst["plex_subs"]:
-        cmd.append("--audio-only")
-    if not inst["plex_audio"]:
-        cmd.append("--subs-only")
+    if files:
+        # Subtitles only: the title may be weeks old, so it is looked up by its file, not
+        # among the recently added, and the audio pick is left as it was.
+        if not inst["plex_subs"]:
+            log("plex subtitles off in UI, skipping the new subtitle")
+            return
+        cmd = ["python3", PLEXPICK, "--apply", "--subs-only"] + [a for f in files for a in ("--file", f)]
+        tail = " (new subtitle for %d file%s)" % (len(files), "" if len(files) == 1 else "s")
+    else:
+        # As many as came in with the batch plus the margin, never fewer than the
+        # configured minimum. Plex "recentlyAdded" is sorted by when it was added,
+        # so the margin covers anything Plex added on its own meanwhile.
+        n = max(inst["recent_min"], count + inst["margin"])
+        cmd = ["python3", PLEXPICK, "--apply", "--recent", str(n)]
+        if not inst["plex_subs"]:
+            cmd.append("--audio-only")
+        if not inst["plex_audio"]:
+            cmd.append("--subs-only")
+        tail = " (%d files in the batch, checked %d most recent)" % (count, n)
     changed = lambda out: int((re.search(r"Changed (\d+) titles?", out or "") or [0, 0])[1])   # the script's own summary line
-    tail = " (%d files in the batch, checked %d most recent)" % (count, n)
     for uname, uenv in [("", ui.script_env())] + ui.user_runs():   # yours, then once per shared account with its own token
         tag = " (%s)" % uname if uname else ""
         r = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, **uenv))
@@ -163,15 +174,17 @@ def _plex_worker():
     # "queued" and nothing ever runs it. Only a container restart would show it.
     while True:
         try:
-            folder, count = _plex_queue.get()
-            folders = [folder]
+            folder, count, sub = _plex_queue.get()
+            folders, files = [folder], [sub] if sub else []
             time.sleep(ui.read_settings()["batch_sec"])
             try:
-                while True:
-                    m, a = _plex_queue.get_nowait()
+                while True:                               # everything that came in meanwhile goes in the same round
+                    m, a, f = _plex_queue.get_nowait()
                     count += a
                     if m not in folders:
                         folders.append(m)
+                    if f and f not in files:
+                        files.append(f)
             except queue.Empty:
                 pass
             inst = ui.read_settings()
@@ -181,25 +194,42 @@ def _plex_worker():
             else:
                 log("plex rescan off in UI, skipping")
             time.sleep(inst["after_scan_sec"])
-            if inst["plex_audio"] or inst["plex_subs"]:
-                plex(count)
-            else:
+            if not (inst["plex_audio"] or inst["plex_subs"]):
                 log("plex selection off in UI, skipping")
+                continue
+            if count:
+                plex(count)
+            if files:
+                plex(files=files)
         except Exception:
             # the type alone is not enough: a KeyError prints just 'recent_min'
             log("post-processing: error\n" + traceback.format_exc())
 
 
-def post_process(folder, count=1):
+def post_process(folder, count=1, sub=""):
     # count = how many files in this folder just got flags. The sum over the
     # batch decides how many "recently added" the Plex step looks at.
+    # sub = a video file Bazarr just fetched a subtitle for (count is 0 then).
     global _plexstartad
     with _plexstart:
         if not _plexstartad:
             threading.Thread(target=_plex_worker, daemon=True).start()
             _plexstartad = True
-    _plex_queue.put((folder, count))
-    log("post-processing: queued %s (%d files)" % (folder, count))
+    _plex_queue.put((folder, count, sub))
+    log("post-processing: queued %s (%s)" % (folder, "new subtitle" if sub else "%d files" % count))
+
+
+def handle_subtitle(video):
+    """Bazarr fetched a subtitle for this video file. Its post-processing command sends the
+    video's path here, so Plex reads the folder again and the new subtitle can be picked."""
+    if not ui.read_settings()["listener"]:
+        log("subtitle - listener off in UI, ignored")
+        return
+    real = os.path.realpath(video or "")
+    if not video or not any(real.startswith(os.path.realpath(r) + "/") for r in ui.library_roots()):
+        log("subtitle: outside the media root, skipping: " + (video or "(no path)"))
+        return
+    post_process(os.path.dirname(video), 0, video)
 
 
 def handle_import(data):
@@ -267,6 +297,10 @@ class H(BaseHTTPRequestHandler):
         self.send_response(200)
         self.end_headers()
         self.wfile.write(b"ok\n")
+        if self.path.split("?")[0] == "/subtitle":       # Bazarr: curl --data-urlencode "path={{episode}}"
+            video = (urllib.parse.parse_qs(body.decode("utf-8", "replace")).get("path") or [""])[0]
+            threading.Thread(target=handle_subtitle, args=(video,), daemon=True).start()
+            return
         try:
             data = json.loads(body.decode("utf-8"))
         except ValueError:
