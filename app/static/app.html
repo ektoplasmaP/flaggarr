@@ -577,7 +577,7 @@ a{color:var(--acc)}
 .tab span.active{color:var(--fg);border-bottom-color:var(--acc)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rule);margin-left:8px;vertical-align:1px}
 .icon{width:18px;height:18px;object-fit:contain;border-radius:4px;vertical-align:-4px;margin-right:8px}h2 .icon{margin:0}
-.tab span{display:inline-flex;align-items:center}.tab .icon{vertical-align:middle}.tab .warnIcon{display:inline-flex;align-items:center;line-height:1}
+.tab span{display:inline-flex;align-items:center}.field.heard{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut)}.field.heard b{color:var(--fg);font-weight:600}.tab .icon{vertical-align:middle}.tab .warnIcon{display:inline-flex;align-items:center;line-height:1}
 .dot.ok{background:var(--on)}.dot.error{background:var(--error)}
 .dot.off{background:var(--mut);opacity:.45}
 section.offconn{opacity:.62}
@@ -725,6 +725,12 @@ let st=null, page="overview", logCategory="action", logFile="all", logKind="all"
 const TYPES={ok:"ok",error:"error",skip:"skip",ui:"ui",start:"start",info:"info"};
 const LOG_FILES={all:["All jobs",null],listener:["Listener",null],trash:["Remove trash files","action"],langs:["Remove unwanted subs","action"],weekly:["Set MKV flags","action"],plex:["Set Plex selections","action"],error:["Crashes (stderr)","system"]};
 function timeUntil(t){const d=(new Date(t.replace(" ","T"))-Date.now())/1000; if(isNaN(d))return t; if(d<=0)return "due now"; if(d<3600)return "in "+Math.round(d/60)+" min"; if(d<172800)return "in "+Math.round(d/3600)+" h"; return "in "+Math.round(d/86400)+" days";}
+/* navigator.clipboard only exists over https or on localhost, and the page is usually opened as
+   http://<nas>:8899 - so fall back to a hidden textarea and execCommand there. */
+function copyText(s){
+ if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(s).then(()=>true,()=>false);
+ const ta=document.createElement("textarea"); ta.value=s; ta.setAttribute("readonly",""); ta.style.cssText="position:fixed;top:-1000px;opacity:0";
+ document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand("copy")}catch(e){} ta.remove(); return Promise.resolve(ok)}
 function timeAgo(t){const d=(Date.now()-new Date(t.replace(" ","T")))/1000; if(isNaN(d))return t; if(d<60)return "just now";   /* a stamp a few seconds ahead of this computer's clock is still just now */ if(d<3600)return Math.round(d/60)+" min ago"; if(d<86400)return Math.round(d/3600)+" h ago"; const dd=Math.round(d/86400); if(d<86400*14)return dd+(dd===1?" day ago":" days ago"); const w=Math.round(dd/7); return w+(w===1?" week ago":" weeks ago")}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 /* The long explanations sit behind a small "?" beside the title - hover on a mouse, tap on a phone,
@@ -1924,9 +1930,10 @@ const PAGES={
    +'<section><h2>Brute force</h2>'+sw('brute_on','Lock out repeated failures','After too many wrong sign-ins the address is locked out for five minutes.')+numberField('brute_tries','Attempts before lockout','Wrong sign-ins from one address before flaggarr locks it.','tries')+numberField('brute_reset_days','Reset attempts after','Days flaggarr remembers a wrong sign-in. Once the most recent one from an address is older than this, that address starts over from zero. 0 keeps the count until flaggarr restarts.','days')+'</section>'
    ,
  automation:()=>'<h1>Automation</h1><p class="sub">What runs by itself, and when.</p>'
-   +'<section><h2>Listener <span class="pill '+(st.settings.listener?'on':'off')+'">'+(st.settings.listener?'On · port 8899':'Off')+'</span></h2>'+sw('listener','Accept imports','Off: imports are only written to the log, with no flags and no Plex selections. Radarr and Sonarr still get their OK. The weekly check below is not affected.')+'<div class="row"><div class="v"><b>Import address</b><small>Paste into Radarr/Sonarr → Connect → Webhook. Detected automatically from the last direct visit or import on the home network. Nothing to set.</small></div><div class="field"><code>'+esc(st.settings.import_url||'not seen yet')+'</code>'+(st.settings.import_url?' <button type="button" data-copy="'+esc(st.settings.import_url)+'">Copy</button>':'')+'</div></div>'
+   +'<section><h2>Listener <span class="pill '+(st.settings.listener?'on':'off')+'">'+(st.settings.listener?'On · port 8899':'Off')+'</span></h2>'+sw('listener','Accept imports','Off: imports are only written to the log, with no flags and no Plex selections. Radarr and Sonarr still get their OK. The weekly check below is not affected.')+'<div class="row"><div class="v"><b>Import address</b><small>Paste into Radarr/Sonarr → Connect → Webhook. Detected automatically from the last direct visit or import on the home network. Nothing to set.</small></div><div class="field"><code>'+esc(st.settings.import_url||'not seen yet')+'</code>'+(st.settings.import_url?' <button type="button" data-copy="'+esc(st.settings.import_url)+'">Copy address</button>':'')+'</div></div>'
    +(st.settings.import_url?(()=>{const c='curl -s --data-urlencode "path={{episode}}" '+st.settings.import_url.replace(/\/+$/,'')+'/subtitle';
-     return '<div class="row"><div class="v"><b>Bazarr</b><small>Paste into Bazarr → Settings → Subtitles → Post-processing, and tick it on. After each subtitle Bazarr fetches, Plex reads the folder again and the subtitle is picked for every account.</small></div><div class="field"><code>'+esc(c)+'</code> <button type="button" data-copy="'+esc(c)+'">Copy</button></div></div>'})():'')
+     return '<div class="row"><div class="v"><b>Bazarr</b><small>Paste into Bazarr → Settings → Subtitles → Post-processing, and tick it on. After each subtitle Bazarr fetches, Plex reads the folder again and the subtitle is picked for every account.</small></div><div class="field"><code>'+esc(c)+'</code> <button type="button" data-copy="'+esc(c)+'">Copy script</button></div></div>'})():'')
+   +'<div class="row"><div class="v"><b>Last heard'+qm('When Radarr, Sonarr and Bazarr last reached the listener. The Test button on their webhook counts too, so press it there to check the address works.')+'</b></div><div class="field heard">'+[['radarr','Radarr'],['sonarr','Sonarr'],['bazarr','Bazarr']].map(([k,n])=>{const t=(st.heard||{})[k]; return '<span title="'+esc(t||'')+'">'+n+' <b>'+(t?esc(timeAgo(t)):'never')+'</b></span>'}).join('')+'</div></div>'
    +numberField('batch_sec','Collect imports','flaggarr handles episodes that land close together in one batch: the listener waits this long for more files before it starts.','seconds','every')+'</section>'
    +'<section><h2>MKV flags'+runSpin("weekly")+'</h2><p class="hint">The first thing that happens after an import. The flags are written inside the file itself, which is what VLC, Infuse and the TV apps read. Plex is not involved at all. Only <b>mkv</b> (Matroska) files can carry them; that is all mkvpropedit can write to. Anything that is neither mkv, mp4 nor m4v is skipped entirely.</p>'+lastRunLine("weekly")
    +sw('mkv_flags_audio','Set mkv audio flag','Marks the default audio track inside the file with mkvpropedit.')+sw('mkv_flags_subs','Set mkv subtitle flag','Marks the default subtitle track inside the file with mkvpropedit.')+'</section>'
@@ -2337,7 +2344,7 @@ const rv=e.target.closest("[data-reseteverything]"); if(rv){confirmBox("Reset ev
   const ts=e.target.closest("[data-test]"); if(ts){const id=ts.dataset.test; const s=$("#testsvar"); if(s){s.textContent="testing …";s.className="testsvar"}
     testConn(id,buildUrl(id),document.querySelector('#main input[data-ck="'+id+'"]').value); return}
   const sc=e.target.closest("[data-save-conn]"); if(sc){saveConn(sc.dataset.saveConn);return}
-  const cp=e.target.closest("[data-copy]"); if(cp){navigator.clipboard.writeText(cp.dataset.copy).then(()=>{const t=cp.textContent;cp.textContent="Copied";setTimeout(()=>cp.textContent=t,1200)}); return}
+  const cp=e.target.closest("[data-copy]"); if(cp){copyText(cp.dataset.copy).then(ok=>{const t=cp.textContent;cp.textContent=ok?"Copied":"Select and copy by hand";setTimeout(()=>cp.textContent=t,ok?1200:2500)}); return}
   if(e.target.closest("[data-save]")){save();return}
   const ul=e.target.closest("[data-ulock]"); if(ul){const uid=String(ul.dataset.ulock);
     const row=((users&&users.users)||[]).find(x=>String(x.id)===uid)||{};

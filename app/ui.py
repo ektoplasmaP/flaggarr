@@ -22,7 +22,7 @@ import subprocess
 import threading
 from datetime import datetime
 
-VERSION = "0.86.12.6"          # shown in the footer. Bumped on every delivered change, whatever file.
+VERSION = "0.86.12.8"          # shown in the footer. Bumped on every delivered change, whatever file.
 
 # The program lives in the image (/app), everything this installation owns lives
 # in the mounted volume (/config): settings, logs, backups.
@@ -493,6 +493,35 @@ def from_lan(h):
     if getattr(addr, "ipv4_mapped", None):
         addr = addr.ipv4_mapped
     return any(addr.version == net.version and addr in net for net in LAN_NETS)
+
+
+HEARD_FILE = CONFIG_DIR + "/heard.json"
+_heard_lock = threading.Lock()
+
+
+def note_heard(source):
+    """When Radarr, Sonarr or Bazarr last reached the listener, their Test button included.
+    Kept in config/ so a restart does not forget it; the Listener card on Automation shows it."""
+    with _heard_lock:
+        try:
+            with open(HEARD_FILE) as f:
+                d = json.load(f)
+        except (OSError, ValueError):
+            d = {}
+        d[source] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        try:
+            with open(HEARD_FILE, "w") as f:
+                json.dump(d, f)
+        except OSError:
+            pass
+
+
+def heard():
+    try:
+        with open(HEARD_FILE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
 
 
 def note_direct_host(h):
@@ -2586,6 +2615,7 @@ def status(listener_log, start_time):
         "media_root_now": MEDIA_ROOT_(),
         "auth": password_set(),
         "next_weekly": _schedule_time["next"],
+        "heard": heard(),
     }
 
 
