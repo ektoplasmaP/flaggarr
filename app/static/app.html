@@ -2034,7 +2034,7 @@ function welcome(again){const m=modal('Welcome to flaggarr',
 async function loadStats(){stats=await (await fetch("/api/stats",{cache:"no-store"})).json(); if(page==="statistics"||page==="general"||page==="cleanup")draw()}   // the same pages that ask for it in load()
 async function loadUsers(){users=await (await fetch("/api/plex_users",{cache:"no-store"})).json(); if(page==="users")draw()}
 async function load(){try{st=await (await fetch("/api/status",{cache:"no-store"})).json();if(st&&st.me){page="users";document.body.classList.add("userview");}if(page==="statistics"&&stats)stats=await (await fetch("/api/stats",{cache:"no-store"})).json();draw();demoIfAsked()}catch(e){$("#foot").textContent="cannot reach the listener"}}
-function connTab(){   // switch the card under the tab row in place: no redraw, so the icons do not flash
+function connSwitch(){   // switch the card under the tab row in place: no redraw, so the icons do not flash
   document.querySelectorAll('#main .tab span[data-conn]').forEach(x=>x.classList.toggle('active',x.dataset.conn===connflik));
   const old=document.querySelector('#main section'); const t=conn&&conn.find(x=>x.id===connflik);
   if(old&&t){old.outerHTML=connCard(t); baseline=formValue(); checkDirty(); connButtons(connflik)}}
@@ -2333,7 +2333,7 @@ const rv=e.target.closest("[data-reseteverything]"); if(rv){confirmBox("Reset ev
   const o=e.target.closest("[data-eye]"); if(o){const i=document.getElementById(o.dataset.eye); const sh=i.type==="password"; i.type=sh?"text":"password"; o.classList.toggle("on",sh); o.title=sh?"Hide":"Show"; clearTimeout(o._eyeT); if(sh)o._eyeT=setTimeout(()=>{i.type="password"; o.classList.remove("on"); o.title="Show"},30000); return}
   const c=e.target.closest(".chip"); if(c){logKind=c.dataset.kind;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===c));loadLog();return}
   const f=e.target.closest(".tab span[data-category]"); if(f){logCategory=f.dataset.category;logFile="all";draw();return}
-  const cf=e.target.closest(".tab span[data-conn]"); if(cf){connflik=cf.dataset.conn; connTab(); return}
+  const cf=e.target.closest(".tab span[data-conn]"); if(cf){connflik=cf.dataset.conn; connSwitch(); return}
   const ts=e.target.closest("[data-test]"); if(ts){const id=ts.dataset.test; const s=$("#testsvar"); if(s){s.textContent="testing …";s.className="testsvar"}
     testConn(id,buildUrl(id),document.querySelector('#main input[data-ck="'+id+'"]').value); return}
   const sc=e.target.closest("[data-save-conn]"); if(sc){saveConn(sc.dataset.saveConn);return}
