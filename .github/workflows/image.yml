@@ -1,21 +1,23 @@
 # Builds the container image and publishes it to GitHub's registry, so a
 # compose file can pull ghcr.io/ektoplasmap/flaggarr instead of building.
 #
-# Every push to main becomes :latest. A tag such as v0.87.0 also becomes
-# :0.87.0. The version stamped into the image is read from app/ui.py, the one
-# place it is written, so the label never disagrees with the page footer.
+# Every push to main becomes :latest and :<version>, and a version not yet
+# released gets its git tag and a GitHub Release with notes made from the
+# merged pull requests. A push to dev becomes :dev only, for trying a change
+# on your own server before it reaches everyone. The version is read from
+# app/ui.py, the one place it is written, so the label never disagrees with
+# the page footer.
 name: image
 
 on:
   push:
-    branches: [main]
-    tags: ["v*"]
+    branches: [main, dev]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write   # the release step creates the tag and the Release
       packages: write
     steps:
       - uses: actions/checkout@v4
@@ -39,8 +41,11 @@ jobs:
         run: |
           img=ghcr.io/${{ github.repository_owner }}/flaggarr
           img=$(echo "$img" | tr '[:upper:]' '[:lower:]')
-          tags="$img:latest"
-          case "$GITHUB_REF" in refs/tags/v*) tags="$tags,$img:${{ steps.v.outputs.version }}";; esac
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            tags="$img:latest,$img:${{ steps.v.outputs.version }}"
+          else
+            tags="$img:dev"
+          fi
           echo "tags=$tags" >> "$GITHUB_OUTPUT"
 
       - uses: docker/build-push-action@v6
@@ -53,3 +58,15 @@ jobs:
             BUILT=${{ steps.v.outputs.built }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Release the version if it is new
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          V: v${{ steps.v.outputs.version }}
+        run: |
+          if gh release view "$V" >/dev/null 2>&1; then
+            echo "$V is already released"
+          else
+            gh release create "$V" --target "$GITHUB_SHA" --title "$V" --generate-notes
+          fi

@@ -159,8 +159,11 @@ pull. Your `compose.yaml` is gitignored, so your own paths stay out of the repo.
 footer on the page reads it directly, so the footer is always true. The build
 also stamps it onto the image as OCI metadata, which is what `docker inspect`
 and Container Manager report. The published image gets it from the same file:
-every push to `main` becomes `:latest`, and a tag such as `v0.87.0` also
-becomes `:0.87.0`.
+every push to `main` becomes `:latest` and also `:0.87.0` (whatever the
+number is), and a number not released before gets a GitHub Release listing
+the merged changes. Pin a number in `compose.yaml` to stay on one version;
+`:latest` follows every release. A push to the `dev` branch becomes `:dev`
+only, for trying a change before it is released.
 
 Do not put the version in an image tag by hand when you build yourself. A tag
 typed once stays where it was typed and then quietly disagrees with the code.
