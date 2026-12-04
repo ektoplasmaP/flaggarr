@@ -298,6 +298,7 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b"ok\n")
         if self.path.split("?")[0] == "/subtitle":       # Bazarr: curl --data-urlencode "path={{episode}}"
+            ui.note_heard("bazarr")
             video = (urllib.parse.parse_qs(body.decode("utf-8", "replace")).get("path") or [""])[0]
             threading.Thread(target=handle_subtitle, args=(video,), daemon=True).start()
             return
@@ -306,6 +307,12 @@ class H(BaseHTTPRequestHandler):
         except ValueError:
             log("could not parse the call as JSON")
             return
+        if isinstance(data, dict):
+            name = str(data.get("instanceName") or "").lower()
+            source = ("radarr" if "movie" in data or "radarr" in name else
+                      "sonarr" if "series" in data or "sonarr" in name else "")
+            if source:
+                ui.note_heard(source)                     # their Test button counts too
         threading.Thread(target=handle_import, args=(data,), daemon=True).start()
 
     def do_GET(self):

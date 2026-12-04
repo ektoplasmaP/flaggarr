@@ -77,7 +77,8 @@ things a web page cannot set: the mounts, the port and the user.
    types and codecs under Tracks.
 6. In Radarr and Sonarr, add the webhook address shown under Automation, with
    the triggers On Import and On Upgrade. On Rename works too, which is worth
-   having after a library reorganisation.
+   having after a library reorganisation. Press Test there: **Last heard** under
+   Automation -> Listener shows Radarr or Sonarr "just now" once it got through.
 7. If you use Bazarr, paste the command shown under Automation -> Listener ->
    Bazarr into Bazarr -> Settings -> Subtitles -> Post-processing and tick it
    on. Bazarr often finds subtitles hours after the import; with this, each one
