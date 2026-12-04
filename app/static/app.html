@@ -1156,7 +1156,7 @@ function normaliseTracks(box){const c=box?(box.classList&&box.classList.contains
  const rows=[...c.querySelectorAll(".listRow[data-v]")], i=rows.findIndex(r=>r.dataset.v==="text"); if(i<0)return;
  const o=TRACK_TYPES.map(r=>r[0]), cmp=(x,y)=>o.indexOf(x.dataset.v)-o.indexOf(y.dataset.v);   // canonical inside each zone - ticking a box never moves a row
  rows.slice(0,i).sort(cmp).concat([rows[i]],rows.slice(i+1).sort(cmp)).forEach(r=>c.appendChild(r))}
-function textField(k,title,desc,wide,note,browse){return '<div class="row"><div class="v"><b>'+title+'</b><small>'+desc+'</small></div><div class="field'+(note?' withnote':'')+'"><div class="fieldrow"><input type="text" class="'+(wide?'wide':'')+'" data-k="'+k+'" value="'+esc(st.settings[k])+'">'+(browse?'<button type="button" class="dflt" data-browse="'+k+'" title="Pick a folder on the server">Browse</button>':'<button type="button" class="dflt" data-dflt="'+k+'" title="Reset to default ('+esc(st.defaults[k])+')">Default</button>')+'</div>'+(note?'<p class="hint fieldnote">'+note+'</p>':'')+'</div></div>'}
+function textField(k,title,desc,wide,note,browse,extra){return '<div class="row"><div class="v"><b>'+title+'</b><small>'+desc+'</small></div><div class="field'+(note?' withnote':'')+'"><div class="fieldrow"><input type="text" class="'+(wide?'wide':'')+'" data-k="'+k+'" value="'+esc(st.settings[k])+'">'+(browse?'<button type="button" class="dflt" data-browse="'+k+'" title="Pick a folder on the server">Browse</button>':'<button type="button" class="dflt" data-dflt="'+k+'" title="Reset to default ('+esc(st.defaults[k])+')">Default</button>')+(extra||'')+'</div>'+(note?'<p class="hint fieldnote">'+note+'</p>':'')+'</div></div>'}
 function saveButton(){return ''}   // a single save bar at the bottom right, shown only when there are unsaved changes
 let baseline="";
 function formValue(){const d={}; document.querySelectorAll("#main input[data-k],#main select[data-k]").forEach(i=>d[i.dataset.k]=i.type==="checkbox"?i.checked:i.value); document.querySelectorAll("#main .prio[data-k]").forEach(t=>{d[t.dataset.k]=listValue(t);if(t.dataset.full)d[t.dataset.full]=listValueFull(t)}); document.querySelectorAll("#main .ruleList[data-rule]").forEach(t=>d[t.dataset.rule]=ruleValue(t)); document.querySelectorAll("#main .cxList[data-rule]").forEach(t=>d[t.dataset.rule]=codecValue(t)); const _c=document.querySelector("#main .category"); if(_c)d.trash_categories=catValue(_c); return JSON.stringify(d)}
@@ -1217,15 +1217,17 @@ function openBrowse(k){const inp=document.querySelector('#main input[data-k="'+k
  browseTo(inp.value||'/')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-browse]'); if(b)openBrowse(b.dataset.browse)});
 /* Fills the two library fields with what Radarr and Sonarr answer. Nothing is saved until you press Save. */
-async function fetchRoots(){const out=$("#rootsvar"); if(out){out.className="testsvar";out.textContent="asking Radarr and Sonarr \u2026"}
+/* One button per field: Radarr fills Movies root, Sonarr fills Series root. The answer goes in the
+   field's own note, which rootSync() puts back to the usual check as soon as the field is edited. */
+async function fetchRoots(src){const k=src==="sonarr"?"series_root":"movies_root", app=src==="sonarr"?"Sonarr":"Radarr";
+ const i=document.querySelector('#main input[data-k="'+k+'"]'), note=i&&i.closest('.field').querySelector('.fieldnote');
+ const say=(cls,t)=>{if(note){note.innerHTML='<span class="testsvar '+cls+'">'+esc(t)+'</span>'}};
+ say("","asking "+app+" \u2026");
  let r=null; try{r=(await (await fetch("/api/root_folders")).json()).folders}catch(e){}
- if(!r){if(out){out.className="testsvar error";out.textContent="no answer"}return}
- const set=(k,v)=>{const i=document.querySelector('#main input[data-k="'+k+'"]'); if(i&&v){i.value=v}};
- set('movies_root',(r.radarr||[])[0]); set('series_root',(r.sonarr||[])[0]);
- const n=(r.radarr||[]).length+(r.sonarr||[]).length;
- if(out){out.className="testsvar "+(n?"ok":"error"); out.textContent=n?"filled in - press Save to keep it":"neither app reported a path"}
- rootSync(); checkDirty()}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button[data-rootfetch]"); if(b)fetchRoots()});
+ if(!r){say("error",app+" did not answer");return}
+ const v=(r[src]||[])[0]; if(!v){say("error",app+" reported no library path");return}
+ i.value=v; rootSync(); checkDirty(); say("ok","filled in from "+app+" - press Save to keep it")}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button[data-rootfetch]"); if(b)fetchRoots(b.dataset.rootfetch)});
 function imgLock(on){document.querySelectorAll('.trackList .listRow[data-v="pgs"],.trackList .listRow[data-v="vobsub"]').forEach(r=>{
   const why=st.me?"Turned off by the server for all accounts":"Turned off by Never use image-based subtitles under Global setting";
   r.classList.toggle("lockd",on);
@@ -1840,9 +1842,8 @@ const PAGES={
   media:()=>'<h1>Media</h1><p class="sub">Where your library lives. Language rules are under Languages and Tracks, the cleanup jobs under Cleanup.</p>'
     +'<section><h2>Library'+mech("mkv")+'</h2><p class="hint">Write the folder exactly as it looks on the host. Compose mounts the library into the container at the same path, so that is where flaggarr finds it too. Radarr and Sonarr must send paths inside this folder; anything outside it is left alone.</p>'
     +mediaRootRow()
-    +textField('movies_root','Movies root'+qm('Radarr\'s library path. Leave it empty to use Media root for films too.'),'',1,rootNote('movies_root'),1)
-    +textField('series_root','Series root'+qm('Sonarr\'s library path. Leave it empty to use Media root for series too.'),'',1,rootNote('series_root'),1)
-    +'<div class="btnfoot left"><button type="button" data-rootfetch="">Fetch from Radarr and Sonarr</button><span class="testsvar" id="rootsvar"></span></div>'
+    +textField('movies_root','Movies root'+qm('Radarr\'s library path. Leave it empty to use Media root for films too.'),'',1,rootNote('movies_root'),1,'<button type="button" class="dflt" data-rootfetch="radarr" title="Fill in the library path Radarr reports">Fetch from Radarr</button>')
+    +textField('series_root','Series root'+qm('Sonarr\'s library path. Leave it empty to use Media root for series too.'),'',1,rootNote('series_root'),1,'<button type="button" class="dflt" data-rootfetch="sonarr" title="Fill in the library path Sonarr reports">Fetch from Sonarr</button>')
     +saveButton()+'</section>'
     ,
   languages:()=>'<h1>Languages</h1><p class="sub">Which language you hear, and which one you read. You choose which track within a language you get under <a href="#tracks">Tracks</a>.</p>'
