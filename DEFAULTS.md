@@ -44,7 +44,8 @@ Everything else can stay as it is.
 | `weekly_on` | on | a weekly pass over the whole library, run by the container itself |
 | `weekly_day` | 6 | 0 = Monday ... 6 = Sunday |
 | `weekly_time` | `06:00` | when the weekly pass starts |
-| `weekly_cleanup` | off | run the cleanups before the weekly flag pass, and a Plex pass over the whole library after it. That last step rewrites the saved track for every title, so this switch does considerably more than its name says |
+| `weekly_cleanup` | off | run the cleanups before the weekly flag pass |
+| `weekly_plex` | off | a Plex pass over the whole library after the weekly flag pass, for every account. Picks up subtitles Bazarr fetched after the import, and rewrites the saved track for every title, hand-picked ones included. An older install starts with the value of `weekly_cleanup`, which used to include this pass |
 | `import_url` | empty | the webhook address to paste into Radarr/Sonarr. Written by the program from the address of the last direct visit, shown read-only with a Copy button, and not something you set |
 
 ## Languages [Languages]

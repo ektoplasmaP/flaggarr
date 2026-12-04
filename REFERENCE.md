@@ -134,6 +134,14 @@ On import, in this order:
 4. After the wait set by `after_scan_sec` (Automation, 60 seconds by default)
    auto_set_plex_defaults.py runs for the most recently added titles
 
+Bazarr usually fetches subtitles later, sometimes hours after the import. Its
+post-processing command (shown on Automation) posts the video's path to
+`/subtitle`; the listener checks the path is in the library, asks Plex to re-read
+that folder and runs auto_set_plex_defaults.py with `--subs-only --file <path>`
+for every account. `--file` looks the title up by its file, because a title
+weeks old is no longer among the recently added. Subtitles arriving close
+together share one round, like imports.
+
 Step 3 exists because Radarr/Sonarr often get Plex to scan before the flags are
 set. Without that re-read Plex - and so everyone sharing the server - would see
 the old flags.
@@ -146,11 +154,14 @@ of throwing the later episodes away.
 Once a week (Settings -> Automation -> Weekly check, default Sunday 06:00) the
 listener's own scheduler thread runs schedule_helper.sh ->
 auto_mkv_defaultflags_batch.py -> auto_set_mkv_defaultflags.sh per file. The
-weekly run touches the mkv flags. When **Clean up first** is on
-(`weekly_cleanup`) the scheduler runs the whole chain instead: trash files,
-unwanted subs, mkv flags, Plex selections - in that order, in one thread. Note
-what the last step means: that switch also adds a Plex pass over the whole
-library, which rewrites the saved track for every title, not just the cleanups.
+weekly run touches the mkv flags. **Clean up first** (`weekly_cleanup`) runs
+trash files and unwanted subs before it; **Set Plex selections afterwards**
+(`weekly_plex`) adds a Plex pass over the whole library after it, all in one
+thread. That pass picks up subtitles Bazarr fetched since the import, and it
+rewrites the saved track for every title, so a track someone chose by hand in
+Plex goes back to the rules. An installation from before the switch existed
+starts with it set to whatever Clean up first was, since that switch used to
+bring the Plex pass with it.
 
 The two library jobs cannot start while a cleanup job is running. Asking for one
 anyway puts it in a queue (the button says **Queue**) and it starts by itself as
@@ -197,7 +208,9 @@ the pickers, and add a case when the ranking changes.
 ### webhook_listener.py
 The container's main process. An HTTP server on 8899 that takes the webhook from
 Radarr/Sonarr, checks the file is under the media root, runs the flag script,
-asks Plex to re-read the folder, and queues the Plex pass. Also serves the web
+asks Plex to re-read the folder, and queues the Plex pass. `POST /subtitle` takes
+Bazarr's word that a subtitle arrived and queues the same Plex pass for that one
+file. Also serves the web
 page (through ui.py) and runs the weekly scheduler thread.
 
 ### ui.py and app/static/
