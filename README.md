@@ -1,4 +1,4 @@
-# flaggarr
+<p align="center"><img src=".github/assets/header.png" alt="flaggarr" width="100%"></p>
 
 Decides which audio track and which subtitle track every film and episode in
 Plex starts with, by rules you set, on every TV, phone and browser, without
