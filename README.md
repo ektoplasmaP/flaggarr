@@ -1,4 +1,7 @@
-<p align="center"><img src=".github/assets/header.png" alt="flaggarr" width="100%"></p>
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.png">
+  <img src=".github/assets/logo-light.png" alt="flaggarr" width="380">
+</picture></p>
 
 Decides which audio track and which subtitle track every film and episode in
 Plex starts with, by rules you set, on every TV, phone and browser, without
