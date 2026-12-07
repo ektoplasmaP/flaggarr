@@ -1916,7 +1916,7 @@ const PAGES={
    +'<input type="text" id="logSearch" placeholder="Search logs …" value="'+esc(logSearch)+'" style="flex:1;min-width:150px;max-width:340px">'
    +'<span class="logRight"><span class="logCount" id="logCount"></span><span class="logTools"><button type="button" id="logCopy">Copy all</button><button type="button" id="logExport">Export</button><button type="button" class="danger" data-logclear="'+logCategory+'">Clear</button></span></span></div>'
    +'<section><div class="log" id="logList"><span class=empty>loading …</span></div></section><div class="pager" id="logPager"></div>',
- connections:()=>'<h1>Connections</h1><p class="sub">Addresses and API keys, stored in <code>config/settings.json</code>. The listener picks up changes immediately.</p>'
+ connections:()=>'<h1>Connections</h1><p class="sub">Addresses and API keys, stored in <code>config/settings.json</code>.</p>'
    +'<div class="tab">'+(conn?conn.map(t=>'<span class="'+(t.id===connflik?'active':'')+'" data-conn="'+t.id+'">'+icon(t)+esc(t.label)+dot(t.id)+(connst[t.id]&&!connst[t.id].ok&&connst[t.id].info!=="no address"&&t.enabled!==false?'<span class="warnIcon" title="'+esc(connst[t.id].info)+'">&#9888;</span>':'')+'</span>').join(''):'')+'</div>'
    +(conn?connCard(conn.find(t=>t.id===connflik)||conn[0]):'<span class=empty>loading …</span>'),
  security:()=>'<h1>Security</h1><p class="sub">Who can open flaggarr.</p>'
