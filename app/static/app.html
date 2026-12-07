@@ -24,9 +24,9 @@ input[type=text].wide{width:460px;max-width:100%}   /* paths: room for /volume1/
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif;display:flex}
 nav{width:212px;flex:none;background:var(--side);color:var(--sidefg);padding:12px 8px 0;display:flex;flex-direction:column;gap:4px;height:100vh;position:sticky;top:0;overflow-y:auto;overflow-x:hidden}
 nav .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.3rem;letter-spacing:-.01em;color:#fff;padding:4px 8px 20px}
-nav .logo span{color:var(--acc2)}nav .logo svg{flex:none;filter:drop-shadow(0 0 10px rgba(82,168,98,.7)) drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+nav .logo span{color:var(--acc2)}nav .logo svg{flex:none}
 nav .logo{border-bottom:1px solid rgba(255,255,255,.08);margin:0 -8px 10px;padding:4px 14px 18px 18px}
-nav .grupp{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:#6f8476;padding:16px 12px 4px;margin-top:8px;border-top:1px solid rgba(255,255,255,.08)}
+nav .grupp{font-size:.8rem;font-weight:500;letter-spacing:0;color:#6f8476;padding:16px 12px 4px;margin-top:8px;border-top:1px solid rgba(255,255,255,.08)}
 nav a{display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:8px;color:inherit;text-decoration:none;font-size:.95rem}
 nav a:hover{background:var(--sideact)}nav a.active{background:var(--sideact);color:#fff}
 nav a.und{padding-left:12px;font-size:.9rem}
@@ -49,7 +49,7 @@ h1{font-size:1.45rem;margin:0 0 .15em}
 .h1row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.h1row h1{margin:0}.h1row.statsHead{margin-bottom:10px}
 .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:50%;flex:none;background:none;border:0;box-shadow:none;color:var(--mut)}.iconbtn:hover{background:none;color:var(--fg)}.stabs{display:flex;align-items:center;gap:4px;margin:0 0 18px;border-bottom:1px solid var(--rule)}.stabs .iconbtn{margin-left:auto;align-self:center;margin-bottom:2px}
 /* Statistics: bare numbers in a strip, cards with a progress bar and three figures, and a list of rows with pills - the Seeker Stats shape. */
-.kpihead{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:600;margin:0 0 8px;width:max-content;max-width:100%}.kpihead.qk:hover,.kpihead.qk:focus-visible{color:var(--fg)}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px;margin:0 0 20px;max-width:760px}.kpis div{min-width:0}
+.kpihead{font-size:.82rem;color:var(--mut);font-weight:500;margin:0 0 8px;width:max-content;max-width:100%}.kpihead.qk:hover,.kpihead.qk:focus-visible{color:var(--fg)}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px;margin:0 0 20px;max-width:760px}.kpis div{min-width:0}
 .kpis b{display:block;font-size:1.55rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}.kpis b.acc{color:var(--acc)}.kpis b.err{color:var(--error)}.kpis b.amb{color:#d9962b}.kpis b.mut{color:var(--mut)}
 .kpis span{color:var(--mut);font-size:.82rem}.qk{cursor:help}.qk:hover span,.qk:focus-visible span{color:var(--fg)}.qk:focus-visible{outline:none}
 .scard{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin-bottom:14px;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.05)}
@@ -60,7 +60,7 @@ h1{font-size:1.45rem;margin:0 0 .15em}
 .dotbadge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}.dotbadge.plain::before{display:none}
 .dotbadge.ok{background:color-mix(in srgb,var(--on) 16%,transparent);color:var(--on)}.dotbadge.err{background:color-mix(in srgb,var(--error) 16%,transparent);color:var(--error)}
 .dotbadge.amb,.dotbadge.rad{background:rgba(217,150,43,.16);color:#d9962b}.dotbadge.son{background:rgba(70,140,220,.16);color:#5c9ee0}
-.sprog{display:flex;justify-content:space-between;align-items:baseline;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:600}
+.sprog{display:flex;justify-content:space-between;align-items:baseline;font-size:.82rem;color:var(--mut);font-weight:500}
 .sprog .sn{text-transform:none;letter-spacing:0;font-size:.95rem;font-variant-numeric:tabular-nums;font-weight:400}.sprog .sn b{color:var(--fg);font-weight:600}
 .sbar{height:5px;border-radius:3px;background:color-mix(in srgb,var(--mut) 22%,transparent);margin:6px 0 14px;overflow:hidden}.sbar i{display:block;height:100%;border-radius:3px;background:var(--acc);transform-origin:left}.sbar i.amb{background:#d9962b}
 .sstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px 12px}.sstats>div{min-width:0}.sstats b{display:block;font-size:1.2rem;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sstats span{color:var(--mut);font-size:.78rem;display:block}
@@ -88,9 +88,9 @@ section.fold>details{margin:0}
 section.fold>details>summary{display:none}   /* the heading is the toggle */
 section.fold:not(:has(>details[open])){padding-bottom:0}
 section.fold:not(:has(>details[open]))>h2{margin-bottom:0;border-bottom:0}
-section.hov{border-color:var(--glow);box-shadow:0 0 0 1px var(--glow),0 8px 30px -10px var(--glow)}
+section.hov{border-color:color-mix(in srgb,var(--fg) 18%,transparent)}
 h2 a{font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:600}
-h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:0 -20px 4px;padding:11px 20px;border-bottom:1px solid var(--rule);background:color-mix(in srgb,var(--fg) 3%,transparent);display:flex;align-items:center;justify-content:flex-start;gap:10px;white-space:nowrap}
+h2{font-size:.92rem;font-weight:600;color:var(--fg);margin:0 -20px 4px;padding:11px 20px;border-bottom:1px solid var(--rule);background:color-mix(in srgb,var(--fg) 3%,transparent);display:flex;align-items:center;justify-content:flex-start;gap:10px;white-space:nowrap}
 /* Everything in a heading follows the title; only the LAST thing in the row is pinned to the
    right edge - the ?, the mechanism tags, a button, or a status pill when it stands alone.
    With space-between a middle item used to float in the void between the two. */
@@ -120,7 +120,7 @@ h2>*:last-child{margin-left:auto}
    description that runs to two or three lines. TEMPLATE: every toggle follows this. */
 .row:has(>label.sw){align-items:flex-start}
 .row:has(>label.sw)>label.sw{margin-top:-1px}
-.row:first-of-type{border-top:0}.subhead{padding:14px 0 0;border-top:1px solid var(--rule)}.subhead .rub{font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:var(--mut)}.subhead+.row{border-top:0;padding-top:8px}
+.row:first-of-type{border-top:0}.subhead{padding:14px 0 0;border-top:1px solid var(--rule)}.subhead .rub{font-size:.82rem;font-weight:500;color:var(--mut)}.subhead+.row{border-top:0;padding-top:8px}
 .chklist+.row{margin-top:14px;border-top:1px solid var(--rule)}
 .pager{display:flex;justify-content:center;align-items:center;gap:14px;margin:14px 0 4px;color:var(--mut);font-size:.85rem}.pager button[disabled]{opacity:.4;cursor:default}   /* a list followed by a row: same divider and air as between rows */.row b{font-weight:400;font-size:.875rem}.row small{display:block;color:var(--mut);font-size:.75rem;margin-top:3px}
 .row .v{flex:1;min-width:0}
@@ -160,11 +160,11 @@ select{appearance:none;-webkit-appearance:none;padding-right:28px;background-ima
 .subList .listRow{cursor:default}
 .mapWrap{margin:0 0 14px}
 .mapList .otherRow{margin-top:14px;padding-top:20px;border:0;border-top:1px solid var(--rule);border-radius:0;background:none;padding-left:2px}   /* its own question under a divider, not one more row in the table */
-.mapList .otherRow b{font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:var(--fg)}   /* a caption, like the other boxes' */
+.mapList .otherRow b{font-weight:500;color:var(--fg)}   /* a caption, like the other boxes' */
 .grpcap[hidden],.grpsub[hidden]{display:none}
 .heardLine{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}   /* Only when needed: the languages that get no text */
 .heardSrc{color:var(--mut);font-size:.85rem}
-.grpcap{display:block;font:600 .68rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 8px;padding-left:2px}
+.grpcap{display:block;font:500 .8rem/1.2 inherit;color:var(--mut);margin:0 0 8px;padding-left:2px}
 /* One setting, one box: the question, the table it may need, the list it falls back to. */
 .grp{border:1px solid var(--rule);border-radius:10px;padding:12px 14px 14px;margin:0 0 12px}
 .grp[hidden]{display:none}
@@ -216,7 +216,7 @@ h2+.grp{margin-top:20px}                      /* same inset at the top as at the
 @media (prefers-reduced-motion:reduce){.gdone::after{display:none}}
 .gcheck{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;border-radius:50%;background:var(--acc);color:#fff;font-weight:700}
 .wizbar{display:flex;gap:6px;margin:16px 0 6px;position:relative}   /* guest page: the steps */
-.wizbar button{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:2px solid var(--rule);border-radius:0;padding:8px 2px;color:var(--mut);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;cursor:pointer}
+.wizbar button{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:2px solid var(--rule);border-radius:0;padding:8px 2px;color:var(--mut);font-size:.85rem;white-space:nowrap;cursor:pointer}
 .wizbar button em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
 .wizbar button span{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;border-radius:50%;border:1px solid var(--rule);font-size:.72rem;letter-spacing:0}
 .wizbar button.done{color:var(--fg)}.wizbar button.done span{border-color:var(--acc);color:var(--acc)}
@@ -255,11 +255,11 @@ h2+.grp{margin-top:20px}                      /* same inset at the top as at the
 @media (max-width:640px){.wizbar button:not(.on) em{display:none}.wizbar button:not(.on){flex:0 0 auto;padding-right:6px}}
 .wizbar.tight button:not(.on) em{display:none}.wizbar.tight button:not(.on){flex:0 0 auto;padding-right:6px}
   .wizbar.near button:not(.on):not(.adj) em{display:none}.wizbar.near button:not(.on):not(.adj){flex:0 0 auto;padding-right:6px}   /* in between: the current step and its neighbours keep their names */   /* labels that would be clipped: only the current step keeps its name */
-.ruleBox{border:1px solid var(--rule);border-left:3px solid var(--acc);border-radius:6px;background:var(--code);padding:12px 14px;margin:0 0 18px;max-width:620px}
-.ruleBox>b{display:block;margin-bottom:7px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.ruleBox{border:1px solid var(--rule);border-radius:8px;background:var(--code);padding:12px 14px;margin:0 0 18px;max-width:620px}
+.ruleBox>b{display:block;margin-bottom:7px;font-size:.82rem;font-weight:500;color:var(--mut)}
 .ruleBox ul{margin:0;padding-left:1.1em}
 #langsum .ruleBox,#tagsum .ruleBox{max-width:none}
-#tagsum .ruleBox{border-left-color:var(--sec);background:color-mix(in srgb,var(--sec) 7%,var(--code))}   /* the tag set is secondary, here too */   /* Languages: the summary above the sections */
+#tagsum .ruleBox{background:color-mix(in srgb,var(--sec) 7%,var(--code))}   /* the tag set is secondary, here too */   /* Languages: the summary above the sections */
 .ruleBox .rbm{font-weight:400;color:var(--mut)}
 .ruleBox .rbh{display:block;font-weight:600;font-size:.85rem;margin:10px 0 2px}.ruleBox>b+.rbh{margin-top:0}   /* Audio / Subtitles */
 .ruleBox li{margin:3px 0;font-size:.9rem}
@@ -383,14 +383,14 @@ body.userview::before{content:none}
 @keyframes selflash{0%,25%{color:var(--error);border-color:var(--error)}100%{color:var(--mut);border-color:var(--rule)}}
 .listRow .remove:disabled{opacity:.3;cursor:default}   /* the last ticked audio language stays */
 .listRow input:disabled{cursor:default}
-.uadv summary{cursor:pointer;color:var(--mut);font-weight:600;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase}
+.uadv summary{cursor:pointer;color:var(--fg);font-weight:600;font-size:.92rem}
 .uadv summary:hover{color:var(--fg)}
 .trackList{margin:.8em 0 0;max-width:none}
 .ruleList .listRow .selcue{margin-left:auto}
 .ruleList .listRow select.mode{width:11rem;flex:0 1 11rem}   /* may shrink rather than push the row wider than the card */
 .ruleList .listRow:has(select.mode) .handle{margin-left:0}   /* only where the cue already pushed the group right */
 .ruleList .listRow>small,.prio[data-uk="sub_langs"] .listRow>small,.prio[data-k="sub_langs"] .listRow>small{font-weight:700}
-.listRow .selcue{color:var(--mut);font-weight:700}
+.listRow .selcue{color:var(--mut);font-weight:600}
 .listRow.lockd{opacity:.5;pointer-events:none}
 .listRow.lockd .handle,.listRow.lockd .mv{visibility:hidden} .listRow.lockd .qm{pointer-events:auto}   /* the ? still answers on a locked row */
 .cxList{display:flex;flex-direction:column;gap:6px;margin-top:10px}
@@ -417,14 +417,14 @@ label.pill input:checked~.off{display:none}
 .cards b.good{color:var(--acc)}
 .cards b.mut{color:var(--mut)}
 .measured{color:var(--mut);font-size:.83rem;margin:-6px 0 16px}
-section h3{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:600;margin:22px 0 6px;display:flex;align-items:center;gap:10px}
+section h3{font-size:.82rem;color:var(--mut);font-weight:500;margin:22px 0 6px;display:flex;align-items:center;gap:10px}
 .libCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .libCards .lc{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;background:var(--code)}
-.libCards .lc b{display:block;font-size:1.5rem;font-weight:700}
+.libCards .lc b{display:block;font-size:1.5rem;font-weight:600}
 .libCards .lc span{color:var(--mut);font-size:.85rem;display:block}
 .libCards .lc .nt{font-size:.78rem;margin-top:3px}
 .log .phead{display:flex;align-items:center;gap:8px}
-.log .src{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);border:1px solid var(--rule);border-radius:4px;padding:1px 6px}
+.log .src{font-size:.75rem;color:var(--mut);border:1px solid var(--rule);border-radius:4px;padding:1px 6px}
 .log .exp{background:none;border:0;color:var(--mut);cursor:pointer;font-size:.9rem;line-height:1;padding:0 3px}
 .log .exp:hover{color:var(--fg)}
 .log .p.long:not(.open) .x{max-height:4.4em;overflow:hidden}
@@ -475,7 +475,7 @@ button:disabled{opacity:.45;cursor:default}
 .st{font-size:.8rem;color:var(--mut);margin-top:4px}.st.running{color:var(--acc)}
 pre{margin:0;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto;background:var(--code);padding:10px 12px;border-radius:6px}
 details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:.85rem}
-.empty{color:var(--mut);font-style:italic}
+.empty{color:var(--mut)}.log .empty{font:.9rem/1.5 system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif}   /* an empty state reads as a sentence, not as log output */
 .log .empty{display:block;padding:12px 2px 4px;text-align:center}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
 .cards div,.cards a{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none;display:block}
@@ -500,22 +500,22 @@ nav a.running::after{content:"";width:14px;height:14px;flex:none;margin-left:aut
 .bar i{display:block;height:10px;border-radius:5px;background:var(--acc);transform-origin:left}
 .bars.animate .bar i{animation:growX .7s cubic-bezier(.16,.7,.3,1) backwards;animation-delay:calc(var(--i,0)*60ms - var(--el,0ms))}.bar em{font-style:normal;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
 table.stat{width:100%;border-collapse:collapse;font-size:.9rem}table.stat td,table.stat th{padding:8px 14px 8px 0;border-top:1px solid var(--rule);text-align:left;vertical-align:top}table.stat td:last-child,table.stat th:last-child{padding-right:0}
-table.stat th{color:var(--mut);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;border-top:0}
+table.stat th{color:var(--mut);font-weight:500;font-size:.82rem;border-top:0}
 table.stat td.n{text-align:right;font-variant-numeric:tabular-nums}table.stat th.n{text-align:right}
 .cards b{display:block;font-size:1.5rem;font-weight:600;line-height:1.1}.cards span{color:var(--mut);font-size:.82rem}
-.cards b.on{color:var(--on)}.cards b.off{color:var(--error)}.cards b.warn{color:#d9962b}
+.cards b.on{color:var(--fg)}.cards b.on::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc2);margin:0 10px 0 2px;vertical-align:.18em}   /* the signature: a filled dot marks what is on, as the default flag marks a track */.cards b.off{color:var(--error)}.cards b.warn{color:#d9962b}
 .cards a span.mini{display:block;font-size:.75rem;margin-top:2px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .num{display:inline-block;font-size:1.5em;font-weight:700;color:var(--acc);margin-right:10px;line-height:1;vertical-align:-3px;font-variant-numeric:tabular-nums}
+.row .num{display:inline-block;font-size:1.5em;font-weight:600;color:var(--acc);margin-right:10px;line-height:1;vertical-align:-3px;font-variant-numeric:tabular-nums}
 .jobs{border-top:1px solid var(--rule);padding:14px 0}h2+.jobs,.hint+.jobs{border-top:0}
 .jobs .top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
 .jobs .v{flex:1;min-width:0}.jobs .v b{display:block;font-weight:600}.jobs .v small{display:block;color:var(--mut);font-size:.85rem;margin-top:1px}.jobs .buttons{flex:none;flex-direction:column;align-items:stretch;min-width:168px}.jobs .buttons button{width:100%;justify-content:center}
 .last_run{margin-top:8px;font-size:.82rem;color:var(--mut);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .last_run:hover{color:var(--fg)}.last_run.running{color:var(--acc);cursor:default}
 .jobs .category{margin:12px 0 2px;padding:10px 0 0 18px;border-top:1px dashed var(--rule);display:flex;flex-direction:column;gap:6px;max-width:620px}
-.jobs .category .rub,.jobs .catsum .rub{font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:var(--mut)}
+.jobs .category .rub,.jobs .catsum .rub{font-size:.82rem;color:var(--mut)}
 .jobs .catsum{margin:10px 0 2px;display:flex;align-items:baseline;gap:9px;max-width:620px}   /* a detail of the job, on the same edge as its last run line */
 .jobs .catsum small{color:var(--mut)}
-.jobs .catsum .rub{font-weight:700}
+.jobs .catsum .rub{font-weight:500}
 .jobs .category label{display:flex;align-items:flex-start;gap:9px;cursor:pointer}
 .jobs .category input{margin:2px 0 0}
 .jobs .category b{display:block;font-weight:600;font-size:.9rem}
@@ -563,7 +563,7 @@ section.tagsec{border-color:color-mix(in srgb,var(--sec) 42%,var(--rule));backgr
 .qfd{font-size:.75rem;color:var(--mut);word-break:break-all;line-height:1.35;margin-top:2px}
 .qfrow .hint{flex:none;margin:0;white-space:nowrap;font-size:.78rem;padding-top:2px}.modal .kropp pre{max-height:none}
 .modal .kropp p{margin:0 0 .8em}.modal footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--rule);font-size:.9rem}
-.table{width:100%;border-collapse:collapse;font-size:.92rem}.table th{text-align:left;color:var(--mut);font-weight:600;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;padding:10px 12px 8px 0}
+.table{width:100%;border-collapse:collapse;font-size:.92rem}.table th{text-align:left;color:var(--mut);font-weight:500;font-size:.82rem;padding:10px 12px 8px 0}
 .table td{padding:12px 12px 12px 0;border-top:1px solid var(--rule);vertical-align:top}.table td .row{border-top:0;padding:0}.table td .prio{max-width:none}.table td:first-child{font-weight:600;white-space:nowrap}
 #saveBar{position:fixed;right:24px;bottom:24px;display:flex;gap:10px;align-items:center;padding:12px 14px 12px 18px;background:var(--panel);border:1px solid var(--acc);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.35);z-index:40;font-size:.9rem;animation:upp .18s ease-out}
 #saveBar[hidden]{display:none}#saveBar>span:first-child{color:var(--mut);margin-right:6px}@keyframes upp{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
@@ -596,7 +596,7 @@ section.offconn h2{opacity:1}
 .log{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .log .p{display:block;padding:9px 0;border-top:1px solid var(--rule)}
 .log .p:first-child{border-top:0}.log .t{color:var(--mut);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem}.log .x{margin-top:5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86rem;white-space:pre-wrap;word-break:break-word}
-.tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;text-align:center;font-family:system-ui,sans-serif;font-weight:600}
+.tag{font-size:.75rem;padding:1px 6px;border-radius:4px;text-align:center;font-family:system-ui,sans-serif;font-weight:600}
 .tag.ok{background:color-mix(in srgb,var(--on) 18%,transparent);color:var(--on)}
 .tag.error{background:color-mix(in srgb,var(--error) 18%,transparent);color:var(--error)}
 .tag.ui{background:color-mix(in srgb,var(--ui) 18%,transparent);color:var(--ui)}
@@ -660,7 +660,7 @@ section.offconn h2{opacity:1}
  .bkRow.qrow button[data-restore]{grid-row:2;grid-column:2}
  .bkRow.qrow button[data-clear]{grid-row:2;grid-column:3}
 }
-.uprof summary{cursor:pointer;list-style:none;padding:8px 0;color:var(--mut);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:12px}
+.uprof summary{cursor:pointer;list-style:none;padding:8px 0;color:var(--mut);font-size:.85rem;display:flex;align-items:center;gap:12px}
 .uprof summary::-webkit-details-marker{display:none}
 .uprof summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .18s}
 .uprof[open] summary::before{transform:rotate(45deg)}
@@ -1342,8 +1342,8 @@ document.addEventListener("change",e=>{const i=e.target.closest("[data-category]
 /* Mechanism pills - says which of the two outputs a section feeds, so a setting is never
    ambiguous. mech() = both, mech("mkv") / mech("plex") = one. Last in the <h2> of every
    section that feeds them; in <summary> where the <h2> is a name. See .mech in the style. */
-const MECH_PILL={mkv:["#mkv flags","Written into the .mkv files as default flags"],
-                 plex:["#plex selections","Applied to the saved Plex selections, per account"]};
+const MECH_PILL={mkv:["MKV flags","Written into the .mkv files as default flags"],
+                 plex:["Plex selections","Applied to the saved Plex selections, per account"]};
 function mech(){const k=arguments.length?[].slice.call(arguments):["mkv","plex"];
   return '<span class="mech">'+k.map(function(x){return '<span title="'+MECH_PILL[x][1]+'">'+MECH_PILL[x][0]+'</span>'}).join('')+'</span>'}
 function runSpin(n){return st.jobs&&st.jobs[n]&&st.jobs[n].running?'<span class="spinner" title="A job is running"></span>':''}
@@ -1838,7 +1838,7 @@ const PAGES={
    +'<a href="#statistics"><b>'+k.imports_today+'</b><span>files flagged today</span></a>'
    +'<a href="#automation" title="'+esc(st.next_weekly||'')+'"><b>'+(s.weekly_on&&st.next_weekly?timeUntil(st.next_weekly):'–')+'</b><span>'+(s.weekly_on?'next weekly run':'weekly check off')+'</span></a>'
    +'<a href="#statistics" title="'+esc(k.last_import||'')+'"><b>'+(k.last_import?timeAgo(k.last_import):'–')+'</b><span>last import'+(k.last_import?' · '+esc(k.last_import.slice(5,16)):'')+'</span></a></div>'
-   +'<section><h2>Recent actions <a href="#log">Full log →</a></h2><div class="log">'+(st.events.length?st.events.map(eventRow).join(''):'<span class=empty>nothing yet</span>')+'</div></section>'},
+   +'<section><h2>Recent actions <a href="#log">Full log →</a></h2><div class="log">'+(st.events.length?st.events.map(eventRow).join(''):'<span class=empty>Nothing yet</span>')+'</div></section>'},
   media:()=>'<h1>Media</h1><p class="sub">Where your library lives. Language rules are under Languages and Tracks, the cleanup jobs under Cleanup.</p>'
     +'<section><h2>Library'+mech("mkv")+'</h2><p class="hint">Write the folder exactly as it looks on the host. Compose mounts the library into the container at the same path, so that is where flaggarr finds it too. Radarr and Sonarr must send paths inside this folder; anything outside it is left alone.</p>'
     +mediaRootRow()
