@@ -96,7 +96,7 @@ if(pb)pb.addEventListener("click",async()=>{
     if(s&&s.done){eEl.style.color=""; eEl.textContent=s.msg||"No access"; if(pb)pb.disabled=false; return}
     await new Promise(z=>setTimeout(z,1500));
   }
-  eEl.style.color=""; eEl.textContent="Could not finish the Plex sign-in - try again";
+  eEl.style.color=""; eEl.textContent="Could not finish the Plex sign-in. Try again.";
   if(pb)pb.disabled=false;
 })();
 </script></body></html>
