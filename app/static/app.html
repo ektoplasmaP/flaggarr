@@ -568,6 +568,18 @@ section.tagsec{border-color:color-mix(in srgb,var(--sec) 42%,var(--rule));backgr
 .qfn{font-size:.85rem;word-break:break-word;line-height:1.35}
 .qfd{font-size:.75rem;color:var(--mut);word-break:break-all;line-height:1.35;margin-top:2px}
 .qfrow .hint{flex:none;margin:0;white-space:nowrap;font-size:.78rem;padding-top:2px}.modal .kropp pre{max-height:none}
+.bzcmd{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0}.bzcmd small{font:.75rem/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mut);overflow-wrap:anywhere;text-align:right}   /* the address, and under it the rest of what Copy script copies */
+.runlog{background:var(--code);border-radius:8px;padding:12px 14px;font-size:.88rem;line-height:1.5}
+.runlog .rl-line{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.runlog .rl-head{color:var(--mut)}
+.runlog .rl-gap{height:8px}
+.runlog .rl-sum{display:flex;gap:16px;margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid var(--rule);font-weight:500;font-variant-numeric:tabular-nums}
+.runlog .rl-errs{color:var(--error)}
+.runlog .rl-err{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px}
+.runlog .rl-tag{flex:none;font-size:.75rem;font-weight:600;color:var(--error);border:1px solid color-mix(in srgb,var(--error) 45%,transparent);border-radius:4px;padding:1px 6px;margin-top:1px}
+.runlog .rl-file{min-width:0;overflow-wrap:anywhere;font-weight:500}
+.runlog .rl-file small{display:block;font-weight:400;color:var(--mut);font-size:.8rem}
+.runlog .rl-why{margin:2px 0 0 62px;color:var(--mut);text-wrap:pretty}   /* under the file name, past the Error tag */
 .modal .kropp p{margin:0 0 .8em}.modal footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--rule);font-size:.9rem}
 .table{width:100%;border-collapse:collapse;font-size:.92rem}.table th{text-align:left;color:var(--mut);font-weight:500;font-size:.82rem;padding:10px 12px 8px 0}
 .table td{padding:12px 12px 12px 0;border-top:1px solid var(--rule);vertical-align:top}.table td .row{border-top:0;padding:0}.table td .prio{max-width:none}.table td:first-child{font-weight:600;white-space:nowrap}
@@ -1721,8 +1733,19 @@ function jobCard(n){
   return '<div class="jobs"><div class="top"><div class="v"><b>'+esc(v.title)+'</b><small>'+esc(n==="langs"&&page==="cleanup"?v.desc.replace("the tag set under Cleanup","the tag below"):v.desc)+'</small>'+(n==="trash"?(page==="cleanup"?trashCatRow():trashCatSummary()):'')+'</div>'
     +(page==="cleanup"?'':'<div class="buttons">'+(v.running?'<button type="button" class="danger" data-stop="'+n+'">Stop</button>':btnModes(n,v).map(l=>navItem(n,l,v)).join(''))+'</div>')+'</div>'+(page==="cleanup"?'':s)+'</div>';
 }
+/* The last run, made readable: the header lines quiet, the progress ticks folded into one line,
+   each error a block with the file name first, its folder under it, and the reason indented below. */
+function runLog(lines){let out='',prog='',errs=0;
+ for(const l of lines){let m;
+  if((m=l.match(/^\.\.\. (\d+) of (\d+)$/))){prog=m[1]+' of '+m[2];continue}
+  if((m=l.match(/^ERROR (\/.+)$/))){errs++;const p=m[1],i=p.lastIndexOf('/');
+   out+='<div class="rl-err"><span class="rl-tag">Error</span><div class="rl-file">'+(/\.mkv$/i.test(p)?'<a href="#" data-mkvcheck="'+esc(p)+'" title="Check the file">'+esc(p.slice(i+1))+'</a>':esc(p.slice(i+1)))+'<small>'+esc(p.slice(0,i))+'</small></div></div>';continue}
+  if((m=l.match(/^\s+\[[\w-]+\]\s*(.*)$/))){out+='<div class="rl-why">'+esc(m[1].replace(/^ERROR: mkvpropedit: Error: /,'').replace(/^cause: /,'Cause: '))+'</div>';continue}
+  if(!l.trim()){out+='<div class="rl-gap"></div>';continue}
+  out+='<div class="rl-line'+(out.indexOf('rl-err')<0&&!prog?' rl-head':'')+'">'+esc(l)+'</div>'}
+ return '<div class="runlog">'+(prog||errs?'<div class="rl-sum">'+(prog?'<span>Progress: '+esc(prog)+'</span>':'')+(errs?'<span class="rl-errs">'+errs+' error'+(errs>1?'s':'')+'</span>':'')+'</div>':'')+out+'</div>'}
 function showRun(n){const v=st.jobs[n]; modal(esc(v.title)+': last run',
-  '<p class="hint" style="margin:0 0 .8em">'+(v.last_run?esc(v.last_run)+' · '+(RUN_MODES[v.mode]||v.mode)+' · '+(v.rc===0?'OK':'error '+v.rc):'')+'</p><pre>'+(v.log.length?esc(v.log.join("\n")).replace(/^(ERROR )(\/.+\.mkv)$/gm,(m_,a_,p_)=>a_+'<a href="#" data-mkvcheck="'+p_+'" title="Check the file">'+p_+'</a>'):'<span class=empty>empty</span>')+'</pre>',
+  '<p class="hint" style="margin:0 0 .8em">'+(v.last_run?esc(v.last_run)+' · '+(RUN_MODES[v.mode]||v.mode)+' · '+(v.rc===0?'OK':'error '+v.rc):'')+'</p>'+(v.log.length?runLog(v.log):'<pre><span class=empty>empty</span></pre>'),
   '<span class="hint" style="margin:0">The whole output of the last run.</span><a href="#log" data-close>Open log →</a>')}
 /* Check file: the account's access and what mkvtoolnix makes of it - behind the ERROR lines on Run and Log. */
 /* Users: Edit opens Settings (the three folds inside start closed, like every expand), Lock and Save & lock fold it away again. draw() keeps whatever is open. */
@@ -1943,7 +1966,7 @@ const PAGES={
  automation:()=>'<h1>Automation</h1><p class="sub">What runs by itself, and when.</p>'
    +'<section><h2>Listener <span class="pill '+(st.settings.listener?'on':'off')+'">'+(st.settings.listener?'On · port 8899':'Off')+'</span></h2>'+sw('listener','Accept imports','Off: imports are only written to the log, with no flags and no Plex selections. Radarr and Sonarr still get their OK. The weekly check below is not affected.')+'<div class="row"><div class="v"><b>Import address</b><small>Paste into Radarr/Sonarr → Connect → Webhook. Detected automatically from the last direct visit or import on the home network. Nothing to set.</small></div><div class="field"><code>'+esc(st.settings.import_url||'not seen yet')+'</code>'+(st.settings.import_url?' <button type="button" data-copy="'+esc(st.settings.import_url)+'">Copy address</button>':'')+'</div></div>'
    +(st.settings.import_url?(()=>{const u=st.settings.import_url.replace(/\/+$/,'')+'/subtitle',c='curl -s --data-urlencode "path={{episode}}" '+u;
-     return '<div class="row"><div class="v"><b>Bazarr</b><small>Paste into Bazarr → Settings → Subtitles → Post-processing, and tick it on. After each subtitle Bazarr fetches, Plex reads the folder again and the subtitle is picked for every account.</small></div><div class="field"><code title="'+esc(c)+'">'+esc(u)+'</code> <button type="button" data-copy="'+esc(c)+'">Copy script</button></div></div>'})():'')
+     return '<div class="row"><div class="v"><b>Bazarr</b><small>Paste into Bazarr → Settings → Subtitles → Post-processing, and tick it on. After each subtitle Bazarr fetches, Plex reads the folder again and the subtitle is picked for every account.</small></div><div class="field"><div class="bzcmd"><code>'+esc(u)+'</code><small>curl -s --data-urlencode "path={{episode}}"</small></div> <button type="button" data-copy="'+esc(c)+'">Copy script</button></div></div>'})():'')
    +'<div class="row"><div class="v"><b>Last heard'+qm('When Radarr, Sonarr and Bazarr last reached the listener. The Test button on their webhook counts too, so press it there to check the address works.')+'</b></div><div class="field heard">'+[['radarr','Radarr'],['sonarr','Sonarr'],['bazarr','Bazarr']].map(([k,n])=>{const t=(st.heard||{})[k]; return '<span title="'+esc(t||'')+'">'+n+' <b>'+(t?esc(timeAgo(t)):'never')+'</b></span>'}).join('')+'</div></div>'
    +numberField('batch_sec','Collect imports','flaggarr handles episodes that land close together in one batch: the listener waits this long for more files before it starts.','seconds','every')+'</section>'
    +'<section><h2>MKV flags'+runSpin("weekly")+'</h2><p class="hint">The first thing that happens after an import. The flags are written inside the file itself, which is what VLC, Infuse and the TV apps read. Plex is not involved at all. Only <b>mkv</b> (Matroska) files can carry them; that is all mkvpropedit can write to. Anything that is neither mkv, mp4 nor m4v is skipped entirely.</p>'+lastRunLine("weekly")
@@ -1972,7 +1995,7 @@ const PAGES={
 +'<div class="row"><div class="v"><b>Backup now</b><small>Writes a timestamped copy of settings.json into config/backup. Connections and the sign-in details come along.</small></div><div class="field"><button type="button" data-backup>Backup now</button></div></div>'
 +'<div class="row"><div class="v"><b>Restore a backup</b><small>'+((st.backups&&st.backups.length)?('The '+st.backups.length+' latest '+(st.backups.length===1?'copy':'copies')+' in config/backup. Restoring replaces every setting with that copy, connections and sign-in included, and writes a backup of the current ones first.'):'No backups yet. Take one first, and it can be restored from here.')+'</small></div><div class="field"><button type="button" data-restoreopen'+((st.backups&&st.backups.length)?'':' disabled')+'>Restore&hellip;</button></div></div>'
 +'</section>'
-+'<section><h2>Undo</h2>'+undoBox()+'</section>'
++'<section><h2>Undo run</h2>'+undoBox()+'</section>'
 +'<section><h2>Reset</h2>'
 +'<div class="row"><div class="v"><b>Reset preferences</b><small>Everything back to the built-in defaults, with English as the only audio and subtitle language. Connections and sign-in stay, and a backup is saved first.</small></div><div class="field"><button type="button" class="danger" data-resetall>Reset preferences</button></div></div>'
 +'<div class="row"><div class="v"><b>Reset everything</b><small>A clean slate: preferences back to the built-in defaults, connections and sign-in wiped. A backup is saved first, and a fresh random password goes to config/NEW_PASSWORD.txt.</small></div><div class="field"><button type="button" class="danger" data-reseteverything>Reset everything</button></div></div>'
