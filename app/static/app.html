@@ -1942,7 +1942,7 @@ const PAGES={
   statsDrawn=true;
   return head+(statsTab==='library'?statsLibrary():statsTab==='cleanup'?statsCleanup():statsImports());
 },
- log:()=>'<h1>Log</h1><p class="sub">Newest first, 50 lines a page. Updates as it grows.</p>'
+ log:()=>'<h1>Log</h1>'
    +'<div class="tab"><span class="'+(logCategory==="action"?'active':'')+'" data-category="action">Actions</span><span class="'+(logCategory==="system"?'active':'')+'" data-category="system">System</span></div>'
    +'<div class="filt"><select id="logFile">'+Object.entries(LOG_FILES).filter(([k,v])=>v[1]===logCategory||v[1]===null).map(([k,v])=>'<option value="'+k+'" '+(k===logFile?'selected':'')+'>'+v[0]+'</option>').join('')+'</select>'
    +'<select id="logKindSel">'+[['all','All levels'],['ok','ok'],['error','error'],['skip','skip'],['ui','ui'],['start','start'],['info','info']].map(([t,l])=>'<option value="'+t+'" '+(t===logKind?'selected':'')+'>'+l+'</option>').join('')+'</select>'
