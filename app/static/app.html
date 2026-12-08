@@ -674,7 +674,10 @@ section.offconn h2{opacity:1}
 .ubody.ulocked{opacity:.5;pointer-events:none;user-select:none}.ubody.ulocked section.fold>h2{pointer-events:auto}   /* a locked card can still be folded open and read */
 .ulocknote{margin:2px 0 0}
 .uname{white-space:nowrap}
-.ulockbtn{margin-left:auto;font-size:.78rem;padding:3px 10px;flex:none}
+.ulockgrp{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.ulockico{flex:none;fill:none;stroke:var(--mut);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}   /* closed while the card is locked, open while it can be edited */
+.ulockico.on{stroke:var(--acc)}
+.ulockbtn{font-size:.78rem;padding:3px 10px;flex:none}
 #gprev{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:var(--bg)}   /* admin: guest preview */
 .gprevbar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--acc);color:#fff;font-weight:600;font-size:.88rem}
 .gprevbar span{margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1667,9 +1670,10 @@ function userCard(u){
   // An account's settings are read-only until the admin unlocks the card on purpose. They can
   // always be opened and read - the chevron only folds them away, it does not hide anything.
   const open_=uedit.has(String(u.id));
-  const lockBtn='<button type="button" class="ulockbtn'+(open_?' on':'')+'" data-ulock="'+esc(u.id)+'"'
+  const lockBtn='<span class="ulockgrp"><svg class="ulockico'+(open_?' on':'')+'" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="'+(open_?'M8 11V7a4 4 0 0 1 7.75-1.4':'M8 11V7a4 4 0 0 1 8 0v4')+'"/></svg>'
+    +'<button type="button" class="ulockbtn'+(open_?' on':'')+'" data-ulock="'+esc(u.id)+'"'
     +' title="'+(open_?'Lock the settings again':(u.own&&!over_?'The account saved these settings itself':'Let these settings be changed'))+'">'
-    +(open_?'Lock':'Edit')+'</button>';
+    +(open_?'Lock':'Edit')+'</button></span>';
   const inner=body;   // no on/off switch for you: saving a change makes the profile the account's own, Reset to global undoes it
   return '<section data-uid="'+esc(u.id)+'"><h2><span class="uname">User: '+esc(u.name)+'</span>'+ub+lockBtn+'</h2>'
     +'<details data-n="uprof-'+esc(u.id)+'" class="uprof"><summary>Settings'+mech("plex")+'</summary>'
