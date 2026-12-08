@@ -482,7 +482,11 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:.85rem}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
 .cards div,.cards a{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none;display:block}
 @media(hover:hover) and (pointer:fine){.cards a:hover{border-color:var(--acc)}}.cards a b{color:var(--fg)}
-.colbars{display:flex;align-items:flex-end;gap:3px;height:120px;padding:8px 0 0}
+.cbwrap{display:flex;gap:8px}   /* the y axis: 0, half and the top of the scale, with a hairline at each */
+.yax{position:relative;flex:none;width:30px;height:120px;font:.72rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mut);font-variant-numeric:tabular-nums}
+.yax span{position:absolute;right:0;top:calc(8px + 112px*(1 - var(--f)));transform:translateY(-50%)}
+.cbgrid{position:absolute;inset:8px 0 0;pointer-events:none;border-top:1px dashed var(--rule);background:linear-gradient(var(--rule),var(--rule)) 0 50%/100% 1px no-repeat}
+.colbars{position:relative;flex:1;min-width:0;display:flex;align-items:flex-end;gap:3px;height:120px;padding:8px 0 0}
 .colbars div{flex:1;background:color-mix(in srgb,var(--mut) 40%,transparent);border-radius:3px 3px 0 0;min-height:2px;position:relative;transform-origin:bottom}
 .colbars.animate div{animation:growY .7s cubic-bezier(.16,.7,.3,1) backwards;animation-delay:calc(var(--i,0)*30ms - var(--el,0ms))}
 @keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
@@ -497,7 +501,7 @@ nav a.running::after{content:"";width:14px;height:14px;flex:none;margin-left:aut
 @media(prefers-reduced-motion:reduce){.colbars.animate div,.bars.animate .bar i{animation:none}.spinner,nav a.running::after{animation:none}}
 .colbars div:hover{background:color-mix(in srgb,var(--mut) 65%,transparent)}.colbars div:last-child{background:var(--acc)}.colbars div.empty{background:var(--rule)}
 .colbars div.error{background:var(--error)}
-.axis{display:flex;justify-content:space-between;color:var(--mut);font-size:.75rem;margin-top:4px;font-variant-numeric:tabular-nums}
+.axis{display:flex;justify-content:space-between;color:var(--mut);font-size:.75rem;margin-top:4px;font-variant-numeric:tabular-nums;padding-left:38px}
 .bar{display:grid;grid-template-columns:130px 1fr 40px;gap:10px;align-items:center;padding:6px 0;font-size:.9rem}
 .bar i{display:block;height:10px;border-radius:5px;background:var(--acc);transform-origin:left}
 .bars.animate .bar i{animation:growX .7s cubic-bezier(.16,.7,.3,1) backwards;animation-delay:calc(var(--i,0)*60ms - var(--el,0ms))}.bar em{font-style:normal;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -564,6 +568,19 @@ section.tagsec{border-color:color-mix(in srgb,var(--sec) 42%,var(--rule));backgr
 .qfn{font-size:.85rem;word-break:break-word;line-height:1.35}
 .qfd{font-size:.75rem;color:var(--mut);word-break:break-all;line-height:1.35;margin-top:2px}
 .qfrow .hint{flex:none;margin:0;white-space:nowrap;font-size:.78rem;padding-top:2px}.modal .kropp pre{max-height:none}
+.bzcmd{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0}.bzcmd small{font:.75rem/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mut);overflow-wrap:anywhere;text-align:right}   /* the address, and under it the rest of what Copy script copies */
+h1+.tab{margin-top:20px}   /* a heading with no intro under it still keeps its distance */
+.runlog{background:var(--code);border-radius:8px;padding:12px 14px;font-size:.88rem;line-height:1.5}
+.runlog .rl-line{font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.runlog .rl-head{color:var(--mut)}
+.runlog .rl-gap{height:8px}
+.runlog .rl-sum{display:flex;gap:16px;margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid var(--rule);font-weight:500;font-variant-numeric:tabular-nums}
+.runlog .rl-errs{color:var(--error)}
+.runlog .rl-err{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px}
+.runlog .rl-tag{flex:none;font-size:.75rem;font-weight:600;color:var(--error);border:1px solid color-mix(in srgb,var(--error) 45%,transparent);border-radius:4px;padding:1px 6px;margin-top:1px}
+.runlog .rl-file{min-width:0;overflow-wrap:anywhere;font-weight:500}
+.runlog .rl-file small{display:block;font-weight:400;color:var(--mut);font-size:.8rem}
+.runlog .rl-why{margin:2px 0 0 62px;color:var(--mut);text-wrap:pretty}   /* under the file name, past the Error tag */
 .modal .kropp p{margin:0 0 .8em}.modal footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--rule);font-size:.9rem}
 .table{width:100%;border-collapse:collapse;font-size:.92rem}.table th{text-align:left;color:var(--mut);font-weight:500;font-size:.82rem;padding:10px 12px 8px 0}
 .table td{padding:12px 12px 12px 0;border-top:1px solid var(--rule);vertical-align:top}.table td .row{border-top:0;padding:0}.table td .prio{max-width:none}.table td:first-child{font-weight:600;white-space:nowrap}
@@ -670,7 +687,10 @@ section.offconn h2{opacity:1}
 .ubody.ulocked{opacity:.5;pointer-events:none;user-select:none}.ubody.ulocked section.fold>h2{pointer-events:auto}   /* a locked card can still be folded open and read */
 .ulocknote{margin:2px 0 0}
 .uname{white-space:nowrap}
-.ulockbtn{margin-left:auto;font-size:.78rem;padding:3px 10px;flex:none}
+.ulockgrp{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.ulockico{flex:none;fill:none;stroke:var(--mut);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}   /* closed while the card is locked, open while it can be edited */
+.ulockico.on{stroke:var(--acc)}
+.ulockbtn{font-size:.78rem;padding:3px 10px;flex:none}
 #gprev{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:var(--bg)}   /* admin: guest preview */
 .gprevbar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--acc);color:#fff;font-weight:600;font-size:.88rem}
 .gprevbar span{margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1269,11 +1289,11 @@ function statsList(){const rec=stats.recent||[], q=statsQ.trim().toLowerCase();
  const shown=statsMore||q?rows:rows.slice(0,25);   // the newest 25, the rest behind Show all - a search always shows every match
  const body=shown.map(r=>srow([[r.ok?'':r.skip?'Skipped':'Error',r.skip?'amb':'err']],r.ts.slice(0,16),r.title,r.note||'',SICON[r.kind]||'',[r.lang,r.kind==='episode'?'Sonarr':'Radarr'].filter(Boolean).join(' · '))).join('');
  return '<div class="slist">'+(body||'<div class="srow empty">'+(q?'No import matches that.':'No imports yet.')+'</div>')+(shown.length<rows.length?'<div class="srow more"><button type="button" class="btn-sm" data-statsmore>Show all '+rows.length+'</button></div>':'')+'</div><p class="logCount" style="margin:-6px 2px 0">'+shown.length+' of '+rec.length+' imports in the last 30 days</p>'}
-function statsImports(){const s=stats; const max=Math.max(1,...s.days.map(d=>d.ok+d.error)); const rec=s.recent||[];   // everything below is the last 30 days
+function statsImports(){const s=stats; const top_=Math.max(1,...s.days.map(d=>d.ok+d.error)), mag=Math.pow(10,Math.floor(Math.log10(top_))), max=top_<=2?2:[1,1.5,2,2.5,3,4,5,6,8,10].map(m=>m*mag).find(v=>v>=top_); const rec=s.recent||[];   // everything below is the last 30 days
  const cnt=(k,ok)=>rec.filter(x=>(!k||x.kind===k)&&(ok===undefined||(ok?x.ok:!x.ok&&!x.skip))).length, skipped=rec.filter(x=>x.skip).length, last=k=>{const r=rec.find(x=>x.kind===k); return r?r.ts.slice(5,16):'–'};
  const imp=rec.length, ok=cnt(null,true), err=cnt(null,false), sel=s.plex.selections||0, pct=(n)=>imp?' ('+Math.round(n/imp*100)+'%)':'';
  return kpihead('Last 30 days','Every number on this tab counts the imports of the last 30 days'+(stats.since?', and the log goes back to '+esc(stats.since):'')+'.')+kpi([[imp,'Imports','','Files Radarr and Sonarr handed to flaggarr on import: '+cnt('movie')+' movies and '+cnt('episode')+' episodes. Every one runs the same chain: the flags into the mkv, a rescan of that folder in Plex, and a Plex pass that sets the pick on the new titles.'],[ok,'MKV flags set'+pct(ok),ok===imp&&imp?'acc':'','Imports that got their default audio and subtitle flags written into the file, the first step of the chain.'+(skipped?' '+skipped+' import'+(skipped>1?'s':'')+' ran through without anything written (no audio tracks, say). They show as Skipped in the list.':'')],[err,'Errors'+pct(err),err?'err':'mut','Imports where the flags could not be written. The log has the reason, and the Check file button on the error line shows what mkvtoolnix makes of the file.'],[sel,'Plex selections set'+pct(sel),'','Imports where the pass that runs 60 seconds after the flags changed the audio or subtitle pick in Plex for your account. flaggarr did not count these before v0.86.10.4, so the number lags the imports until then. The whole library is the job on the Library tab.']])
-  +'<div class="scard"><div class="schead"><b>MKV flags set per day</b><span class="dotbadge plain">30 days</span>'+(s.since?'<span class="smeta">since '+esc(s.since)+'</span>':'')+'</div><div class="colbars">'+s.days.map((d,i)=>'<div class="'+(d.error&&!d.ok?'error':d.ok?'':'empty')+'" style="--i:'+i+';height:'+Math.max(2,Math.round((d.ok+d.error)/max*100))+'%" title="'+d.day+': '+d.ok+' flagged'+(d.error?', '+d.error+' errors':'')+(d.plex?', '+d.plex+' Plex runs':'')+'"></div>').join('')+'</div><div class="axis"><span>'+s.days[0].day+'</span><span>'+s.days[29].day+'</span></div></div>'
+  +'<div class="scard"><div class="schead"><b>MKV flags set per day</b><span class="dotbadge plain">30 days</span>'+(s.since?'<span class="smeta">since '+esc(s.since)+'</span>':'')+'</div><div class="cbwrap"><div class="yax" aria-hidden="true">'+[max,max/2,0].map((v,j)=>'<span style="--f:'+(1-j/2)+'">'+(Number.isInteger(v)?v:v.toFixed(1))+'</span>').join('')+'</div><div class="colbars"><i class="cbgrid"></i>'+s.days.map((d,i)=>'<div class="'+(d.error&&!d.ok?'error':d.ok?'':'empty')+'" style="--i:'+i+';height:'+Math.max(2,Math.round((d.ok+d.error)/max*100))+'%" title="'+d.day+': '+d.ok+' flagged'+(d.error?', '+d.error+' errors':'')+(d.plex?', '+d.plex+' Plex runs':'')+'"></div>').join('')+'</div></div><div class="axis"><span>'+s.days[0].day+'</span><span>'+s.days[29].day+'</span></div></div>'
   +'<div class="sgrid">'+scard('Movies',['Radarr','rad'],cnt('movie')?['Flags set',cnt('movie',true),cnt('movie'),cnt('movie',false)?'amb':'']:null,[[cnt('movie'),'Imports'],[cnt('movie',false),'Errors'],[last('movie'),'Last import']])
   +scard('Series',['Sonarr','son'],cnt('episode')?['Flags set',cnt('episode',true),cnt('episode'),cnt('episode',false)?'amb':'']:null,[[cnt('episode'),'Imports'],[cnt('episode',false),'Errors'],[last('episode'),'Last import']])+'</div>'
   +(s.by_language.length?'<div class="scard"><div class="schead"><b>By original language</b>'+qm('The original language of the title decides which rule applies. The summary on Languages shows what each language gets.')+'</div>'+sbars(s.by_language)+'</div>':'')
@@ -1663,9 +1683,10 @@ function userCard(u){
   // An account's settings are read-only until the admin unlocks the card on purpose. They can
   // always be opened and read - the chevron only folds them away, it does not hide anything.
   const open_=uedit.has(String(u.id));
-  const lockBtn='<button type="button" class="ulockbtn'+(open_?' on':'')+'" data-ulock="'+esc(u.id)+'"'
+  const lockBtn='<span class="ulockgrp"><svg class="ulockico'+(open_?' on':'')+'" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="'+(open_?'M8 11V7a4 4 0 0 1 7.75-1.4':'M8 11V7a4 4 0 0 1 8 0v4')+'"/></svg>'
+    +'<button type="button" class="ulockbtn'+(open_?' on':'')+'" data-ulock="'+esc(u.id)+'"'
     +' title="'+(open_?'Lock the settings again':(u.own&&!over_?'The account saved these settings itself':'Let these settings be changed'))+'">'
-    +(open_?'Lock':'Edit')+'</button>';
+    +(open_?'Lock':'Edit')+'</button></span>';
   const inner=body;   // no on/off switch for you: saving a change makes the profile the account's own, Reset to global undoes it
   return '<section data-uid="'+esc(u.id)+'"><h2><span class="uname">User: '+esc(u.name)+'</span>'+ub+lockBtn+'</h2>'
     +'<details data-n="uprof-'+esc(u.id)+'" class="uprof"><summary>Settings'+mech("plex")+'</summary>'
@@ -1713,8 +1734,19 @@ function jobCard(n){
   return '<div class="jobs"><div class="top"><div class="v"><b>'+esc(v.title)+'</b><small>'+esc(n==="langs"&&page==="cleanup"?v.desc.replace("the tag set under Cleanup","the tag below"):v.desc)+'</small>'+(n==="trash"?(page==="cleanup"?trashCatRow():trashCatSummary()):'')+'</div>'
     +(page==="cleanup"?'':'<div class="buttons">'+(v.running?'<button type="button" class="danger" data-stop="'+n+'">Stop</button>':btnModes(n,v).map(l=>navItem(n,l,v)).join(''))+'</div>')+'</div>'+(page==="cleanup"?'':s)+'</div>';
 }
+/* The last run, made readable: the header lines quiet, the progress ticks folded into one line,
+   each error a block with the file name first, its folder under it, and the reason indented below. */
+function runLog(lines){let out='',prog='',errs=0;
+ for(const l of lines){let m;
+  if((m=l.match(/^\.\.\. (\d+) of (\d+)$/))){prog=m[1]+' of '+m[2];continue}
+  if((m=l.match(/^ERROR (\/.+)$/))){errs++;const p=m[1],i=p.lastIndexOf('/');
+   out+='<div class="rl-err"><span class="rl-tag">Error</span><div class="rl-file">'+(/\.mkv$/i.test(p)?'<a href="#" data-mkvcheck="'+esc(p)+'" title="Check the file">'+esc(p.slice(i+1))+'</a>':esc(p.slice(i+1)))+'<small>'+esc(p.slice(0,i))+'</small></div></div>';continue}
+  if((m=l.match(/^\s+\[[\w-]+\]\s*(.*)$/))){out+='<div class="rl-why">'+esc(m[1].replace(/^ERROR: mkvpropedit: Error: /,'').replace(/^cause: /,'Cause: '))+'</div>';continue}
+  if(!l.trim()){out+='<div class="rl-gap"></div>';continue}
+  out+='<div class="rl-line'+(out.indexOf('rl-err')<0&&!prog?' rl-head':'')+'">'+esc(l)+'</div>'}
+ return '<div class="runlog">'+(prog||errs?'<div class="rl-sum">'+(prog?'<span>Progress: '+esc(prog)+'</span>':'')+(errs?'<span class="rl-errs">'+errs+' error'+(errs>1?'s':'')+'</span>':'')+'</div>':'')+out+'</div>'}
 function showRun(n){const v=st.jobs[n]; modal(esc(v.title)+': last run',
-  '<p class="hint" style="margin:0 0 .8em">'+(v.last_run?esc(v.last_run)+' · '+(RUN_MODES[v.mode]||v.mode)+' · '+(v.rc===0?'OK':'error '+v.rc):'')+'</p><pre>'+(v.log.length?esc(v.log.join("\n")).replace(/^(ERROR )(\/.+\.mkv)$/gm,(m_,a_,p_)=>a_+'<a href="#" data-mkvcheck="'+p_+'" title="Check the file">'+p_+'</a>'):'<span class=empty>empty</span>')+'</pre>',
+  '<p class="hint" style="margin:0 0 .8em">'+(v.last_run?esc(v.last_run)+' · '+(RUN_MODES[v.mode]||v.mode)+' · '+(v.rc===0?'OK':'error '+v.rc):'')+'</p>'+(v.log.length?runLog(v.log):'<pre><span class=empty>empty</span></pre>'),
   '<span class="hint" style="margin:0">The whole output of the last run.</span><a href="#log" data-close>Open log →</a>')}
 /* Check file: the account's access and what mkvtoolnix makes of it - behind the ERROR lines on Run and Log. */
 /* Users: Edit opens Settings (the three folds inside start closed, like every expand), Lock and Save & lock fold it away again. draw() keeps whatever is open. */
@@ -1841,7 +1873,7 @@ const PAGES={
    +'<a href="#automation" title="'+esc(st.next_weekly||'')+'"><b>'+(s.weekly_on&&st.next_weekly?timeUntil(st.next_weekly):'–')+'</b><span>'+(s.weekly_on?'next weekly run':'weekly check off')+'</span></a>'
    +'<a href="#statistics" title="'+esc(k.last_import||'')+'"><b>'+(k.last_import?timeAgo(k.last_import):'–')+'</b><span>last import'+(k.last_import?' · '+esc(k.last_import.slice(5,16)):'')+'</span></a></div>'
    +'<section><h2>Recent actions <a href="#log">Full log →</a></h2><div class="log">'+(st.events.length?st.events.map(eventRow).join(''):'<span class=empty>Nothing yet</span>')+'</div></section>'},
-  media:()=>'<h1>Media</h1><p class="sub">Where your library lives. Language rules are under Languages and Tracks, the cleanup jobs under Cleanup.</p>'
+  media:()=>'<h1>Media</h1><p class="sub">Where your media is located.</p>'
     +'<section><h2>Library'+mech("mkv")+'</h2><p class="hint">Write the folder exactly as it looks on the host. Compose mounts the library into the container at the same path, so that is where flaggarr finds it too. Radarr and Sonarr must send paths inside this folder; anything outside it is left alone.</p>'
     +mediaRootRow()
     +textField('movies_root','Movies root'+qm('Radarr\'s library path. Leave it empty to use Media root for films too.'),'',1,rootNote('movies_root'),1,'<button type="button" class="dflt" data-rootfetch="radarr" title="Fill in the library path Radarr reports">Fetch from Radarr</button>')
@@ -1911,7 +1943,7 @@ const PAGES={
   statsDrawn=true;
   return head+(statsTab==='library'?statsLibrary():statsTab==='cleanup'?statsCleanup():statsImports());
 },
- log:()=>'<h1>Log</h1><p class="sub">Newest first, 50 lines a page. Updates as it grows.</p>'
+ log:()=>'<h1>Log</h1>'
    +'<div class="tab"><span class="'+(logCategory==="action"?'active':'')+'" data-category="action">Actions</span><span class="'+(logCategory==="system"?'active':'')+'" data-category="system">System</span></div>'
    +'<div class="filt"><select id="logFile">'+Object.entries(LOG_FILES).filter(([k,v])=>v[1]===logCategory||v[1]===null).map(([k,v])=>'<option value="'+k+'" '+(k===logFile?'selected':'')+'>'+v[0]+'</option>').join('')+'</select>'
    +'<select id="logKindSel">'+[['all','All levels'],['ok','ok'],['error','error'],['skip','skip'],['ui','ui'],['start','start'],['info','info']].map(([t,l])=>'<option value="'+t+'" '+(t===logKind?'selected':'')+'>'+l+'</option>').join('')+'</select>'
@@ -1935,7 +1967,7 @@ const PAGES={
  automation:()=>'<h1>Automation</h1><p class="sub">What runs by itself, and when.</p>'
    +'<section><h2>Listener <span class="pill '+(st.settings.listener?'on':'off')+'">'+(st.settings.listener?'On · port 8899':'Off')+'</span></h2>'+sw('listener','Accept imports','Off: imports are only written to the log, with no flags and no Plex selections. Radarr and Sonarr still get their OK. The weekly check below is not affected.')+'<div class="row"><div class="v"><b>Import address</b><small>Paste into Radarr/Sonarr → Connect → Webhook. Detected automatically from the last direct visit or import on the home network. Nothing to set.</small></div><div class="field"><code>'+esc(st.settings.import_url||'not seen yet')+'</code>'+(st.settings.import_url?' <button type="button" data-copy="'+esc(st.settings.import_url)+'">Copy address</button>':'')+'</div></div>'
    +(st.settings.import_url?(()=>{const u=st.settings.import_url.replace(/\/+$/,'')+'/subtitle',c='curl -s --data-urlencode "path={{episode}}" '+u;
-     return '<div class="row"><div class="v"><b>Bazarr</b><small>Paste into Bazarr → Settings → Subtitles → Post-processing, and tick it on. After each subtitle Bazarr fetches, Plex reads the folder again and the subtitle is picked for every account.</small></div><div class="field"><code title="'+esc(c)+'">'+esc(u)+'</code> <button type="button" data-copy="'+esc(c)+'">Copy script</button></div></div>'})():'')
+     return '<div class="row"><div class="v"><b>Bazarr</b><small>Paste into Bazarr → Settings → Subtitles → Post-processing, and tick it on. After each subtitle Bazarr fetches, Plex reads the folder again and the subtitle is picked for every account.</small></div><div class="field"><div class="bzcmd"><code>'+esc(u)+'</code><small>curl -s --data-urlencode "path={{episode}}"</small></div> <button type="button" data-copy="'+esc(c)+'">Copy script</button></div></div>'})():'')
    +'<div class="row"><div class="v"><b>Last heard'+qm('When Radarr, Sonarr and Bazarr last reached the listener. The Test button on their webhook counts too, so press it there to check the address works.')+'</b></div><div class="field heard">'+[['radarr','Radarr'],['sonarr','Sonarr'],['bazarr','Bazarr']].map(([k,n])=>{const t=(st.heard||{})[k]; return '<span title="'+esc(t||'')+'">'+n+' <b>'+(t?esc(timeAgo(t)):'never')+'</b></span>'}).join('')+'</div></div>'
    +numberField('batch_sec','Collect imports','flaggarr handles episodes that land close together in one batch: the listener waits this long for more files before it starts.','seconds','every')+'</section>'
    +'<section><h2>MKV flags'+runSpin("weekly")+'</h2><p class="hint">The first thing that happens after an import. The flags are written inside the file itself, which is what VLC, Infuse and the TV apps read. Plex is not involved at all. Only <b>mkv</b> (Matroska) files can carry them; that is all mkvpropedit can write to. Anything that is neither mkv, mp4 nor m4v is skipped entirely.</p>'+lastRunLine("weekly")
@@ -1964,7 +1996,7 @@ const PAGES={
 +'<div class="row"><div class="v"><b>Backup now</b><small>Writes a timestamped copy of settings.json into config/backup. Connections and the sign-in details come along.</small></div><div class="field"><button type="button" data-backup>Backup now</button></div></div>'
 +'<div class="row"><div class="v"><b>Restore a backup</b><small>'+((st.backups&&st.backups.length)?('The '+st.backups.length+' latest '+(st.backups.length===1?'copy':'copies')+' in config/backup. Restoring replaces every setting with that copy, connections and sign-in included, and writes a backup of the current ones first.'):'No backups yet. Take one first, and it can be restored from here.')+'</small></div><div class="field"><button type="button" data-restoreopen'+((st.backups&&st.backups.length)?'':' disabled')+'>Restore&hellip;</button></div></div>'
 +'</section>'
-+'<section><h2>Undo</h2>'+undoBox()+'</section>'
++'<section><h2>Undo run</h2>'+undoBox()+'</section>'
 +'<section><h2>Reset</h2>'
 +'<div class="row"><div class="v"><b>Reset preferences</b><small>Everything back to the built-in defaults, with English as the only audio and subtitle language. Connections and sign-in stay, and a backup is saved first.</small></div><div class="field"><button type="button" class="danger" data-resetall>Reset preferences</button></div></div>'
 +'<div class="row"><div class="v"><b>Reset everything</b><small>A clean slate: preferences back to the built-in defaults, connections and sign-in wiped. A backup is saved first, and a fresh random password goes to config/NEW_PASSWORD.txt.</small></div><div class="field"><button type="button" class="danger" data-reseteverything>Reset everything</button></div></div>'
