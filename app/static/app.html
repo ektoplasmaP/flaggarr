@@ -906,10 +906,10 @@ function ruleBox(title,pre){
  const prio=w('audio_priority'), langs=prio.filter(v=>v!==ORIG&&v!==PLEX), at=prio.indexOf(ORIG);
  const mode=prio.includes(PLEX)?'x':(!prio.length||at===0?'1':at>0?'2':'0'), au=[], su=[];
  if(mode==='x')au.push(skip);
- else if(mode!=='0')au.push('Your languages: '+order(langs));
+ else if(mode!=='0')au.push(langs.length?'Your native languages, in the order above':'Your languages: \u2014');   // the list itself stands right above
  else{const map=w('audio_map').map(b=>b.split(':')), o=(map.find(p=>p[0]==='other')||[])[1]||ORIG;
   map.filter(p=>p[0]!=='other'&&p[1]!=='none').forEach(p=>au.push(L(p[0])+' original'+AR+'audio is '+L(p[1])));
-  au.push('Any other original language'+AR+esc(({orig:'Prefer original audio',list:'Prefer dubbed audio'})[o]||(OTHER_MODES.find(m=>m[0]===o)||OTHER_MODES[0])[1])+(o==='list'?': '+order(langs):''))}
+  au.push('Any other original language'+AR+esc(({orig:'Prefer original audio',list:'Prefer dubbed audio'})[o]||(OTHER_MODES.find(m=>m[0]===o)||OTHER_MODES[0])[1])+(o==='list'&&langs.length?', in your native languages':''))}
  const par=w('sub_rules').map(b=>b.split(':')), fol=par.some(p=>p[0]===FOLLOW), off=par.some(p=>p[0]===PLEX), nev=par.some(p=>p[0]===NEVER);
  if(off)su.push(skip);
  else if(nev)su.push('No subtitles at all');
@@ -1611,7 +1611,7 @@ function gqFinish(){return '<div class="gfin"><svg class="clap" viewBox="0 0 124
 const TB={restart:'<button type="button" class="btn-sm" data-grestart>Start over</button>', sum:'<button type="button" class="btn-sm" data-gsum>View summary</button>', tune:'<button type="button" class="btn-sm" data-gtune>Fine-tune</button>'};
 const THANKS={answers:['Your answers are saved.',TB.restart+TB.sum+TB.tune], tune:['Your fine-tuned settings are saved.',TB.restart+TB.sum]};
 function thanksFrom(v){if(v){try{sessionStorage.setItem('flaggarr_thanks',v)}catch(x){} return v} let s=''; try{s=sessionStorage.getItem('flaggarr_thanks')||''}catch(x){} return THANKS[s]?s:'answers'}
-function gfinFit(){const g=document.querySelector('#main .gfin'); if(!g)return; const top=g.getBoundingClientRect().top+window.scrollY; g.style.setProperty('--gfin-h',Math.max(0,window.innerHeight-top)+'px')}   // the close line and the buttons sit at the bottom of the screen
+function gfinFit(){const g=document.querySelector('#main .gfin'); if(!g)return; const top=g.getBoundingClientRect().top+window.scrollY; const pb=parseFloat(getComputedStyle(g.closest('main')||document.body).paddingBottom)||0; g.style.setProperty('--gfin-h',Math.max(0,window.innerHeight-top-pb)+'px')}   /* minus main's bottom padding, or the page scrolls by that much */   // the close line and the buttons sit at the bottom of the screen
 window.addEventListener('resize',gfinFit); new MutationObserver(gfinFit).observe(document.getElementById('main'),{childList:true});
 document.addEventListener('click',e=>{if(!e.target.closest)return; if(e.target.closest('#main [data-gfin]')){thanksFrom('answers'); goHash('#thanks')} else if(e.target.closest('#main [data-gqback]')){gqSaved=false; gqShow=true; gqStep=GQ_STEPS.length-1; lastHtml=null; draw()} else if(e.target.closest('#main [data-grestart]')){gqSaved=false; gqStarted=false; gqOpen=false; gqShow=true; gqStep=0; gqDraft={audio_priority:(gqDraft&&gqDraft.audio_priority)||''}; wizSkipped=new Set(); lastHtml=null; if(location.hash==='#users')draw(); else goHash('#users')}});
 function demoNote(){return window.__demo?'<div class="demonote">Demo mode \u00b7 flaggarr saves nothing you do here.</div>':''}
@@ -1668,7 +1668,7 @@ function userCard(u){
    parts=[uk(audioList('audio_priority',false)),
     uk(subList('sub_rules',false)+grp('sub_rules','fallback','Subtitle language for foreign content',langList('sub_langs','','',1))),
     '<p class="hint"><span class="ondesk">Drag a type above Plain text to prefer it, or leave it below to use it only when nothing else fits.</span><span class="onphone">Move a type above Plain text to prefer it, or leave it below to use it only when nothing else fits.</span></p>'+uk(trackList()),
-    '<p class="hint">Does your TV, soundbar or receiver lack support for a format? Set it to Avoid, and a title only uses it when there is nothing else in your language.</p>'+uk(codecList())];
+    '<p class="hint">Does your TV, soundbar or receiver lack support for a format? Set it to Avoid, and a title only uses it when nothing matching your preferences is available for it.</p>'+uk(codecList())];
   }
   st.settings=saved;
   body=body.split('data-k=').join('data-uk=').split('data-rule=').join('data-urule=');
@@ -2049,7 +2049,7 @@ function draw(){
   if(drawn!==page){HIDE=lsRead('flaggarr_hide_'); SHOW=lsRead('flaggarr_show_')}
   if(document.querySelector("#main .gqwiz")&&drawn===page&&lastHtml!==null) return;   // keep the guest's answers while the questions are open; a finish/back sets lastHtml=null first
   const _h=PAGES[page](); if(drawn===page&&_h===lastHtml)return;   // do not redraw when nothing changed (the glow went out)
-  lastHtml=_h; $("#main").innerHTML=_h; drawn=page; if(page==="statistics")statsAnim();
+  lastHtml=_h; $("#main").innerHTML=_h; document.querySelectorAll("#main .prio:not(.unordered)").forEach(listNumber); drawn=page; if(page==="statistics")statsAnim();
   baseline=formValue(); ubaseline=uval(); checkDirty();
   document.querySelectorAll("#main .prio").forEach(listNumber); lockLast(); wizSync(); gqSync(); guestHead(); demoReport(); summarySync();
   openSet.forEach(n=>{const d=document.querySelector('details[data-n="'+n+'"]');if(d)d.open=true});
