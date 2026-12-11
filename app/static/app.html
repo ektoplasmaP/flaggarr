@@ -134,7 +134,7 @@ input[type=text],input[type=password]{width:250px}
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,input:-webkit-autofill:active{-webkit-text-fill-color:var(--fg);caret-color:var(--fg);-webkit-box-shadow:0 0 0 1000px var(--code) inset;box-shadow:0 0 0 1000px var(--code) inset;transition:background-color 100000s ease-in-out 0s}input[type=number]{width:90px}.numbox{position:relative;display:inline-flex;align-items:center}
 .field .pre{color:var(--mut);font-size:.9rem;margin-right:8px}.numbox input[type=number]{width:126px;padding-right:62px}.numbox .unit{position:absolute;right:10px;pointer-events:none;color:var(--mut);font-size:.82rem}
 .secret{position:relative;display:flex;align-items:center}.secret input{padding-right:32px}
-.field{display:flex;gap:8px;align-items:center;flex:none}.field .fieldrow{display:flex;gap:8px;align-items:center}.field.withnote{flex-direction:column;align-items:flex-start;gap:4px}.fieldnote{margin:0;font-size:.82rem}button.dflt{font-size:.78rem;padding:5px 9px;color:var(--mut)}button.dflt:hover{color:var(--fg)}
+.field{display:flex;gap:8px;align-items:center;flex:none}.field .fieldrow{display:flex;gap:8px;align-items:center}.field.withnote{flex-direction:column;align-items:flex-start;gap:4px}.fieldnote{margin:0;font-size:.82rem}button.dflt{font-size:.78rem;padding:5px 9px;color:var(--mut)}button.dflt:not(:disabled):hover{color:var(--fg)}
 .field input:disabled{color:var(--mut);background:transparent;border-style:dashed;cursor:default}   /* set elsewhere: shown, not edited */
 .secret button{position:absolute;right:1px;top:1px;bottom:1px;display:flex;align-items:center;padding:0 8px;background:transparent;border:0;box-shadow:none;color:var(--mut);cursor:pointer}
 .secret button:hover{background:transparent;color:var(--fg)}
@@ -1870,14 +1870,14 @@ const PAGES={
   return '<h1>Overview</h1><p class="sub">'+(s.listener?'Listening for new content':'Listener is off')+' · up since '+st.up_since+'</p>'
    +'<div class="cards"><a href="'+(lst[0]==='warn'?'#log':'#automation')+'" title="'+esc(k.last_error||'')+'"'+(lst[0]==='warn'?' data-kind="error" data-cat="'+esc(k.last_error_cat||'action')+'"':'')+'><b class="'+lst[0]+'">'+lst[1]+'</b><span>'+esc(lst[2])+'</span></a>'
    +'<a href="#statistics"><b>'+k.imports_today+'</b><span>files flagged today</span></a>'
-   +'<a href="#automation" title="'+esc(st.next_weekly||'')+'"><b>'+(s.weekly_on&&st.next_weekly?timeUntil(st.next_weekly):'–')+'</b><span>'+(s.weekly_on?'next weekly run':'weekly check off')+'</span></a>'
-   +'<a href="#statistics" title="'+esc(k.last_import||'')+'"><b>'+(k.last_import?timeAgo(k.last_import):'–')+'</b><span>last import'+(k.last_import?' · '+esc(k.last_import.slice(5,16)):'')+'</span></a></div>'
+   +'<a href="#statistics" title="'+esc(k.last_import||'')+'"><b>'+(k.last_import?timeAgo(k.last_import):'–')+'</b><span>last import'+(k.last_import?' · '+esc(k.last_import.slice(5,16)):'')+'</span></a>'
+   +'<a href="#automation" title="'+esc(st.next_weekly||'')+'"><b>'+(s.weekly_on&&st.next_weekly?timeUntil(st.next_weekly):'–')+'</b><span>'+(s.weekly_on?'next weekly run':'weekly check off')+'</span></a></div>'
    +'<section><h2>Recent actions <a href="#log">Full log →</a></h2><div class="log">'+(st.events.length?st.events.map(eventRow).join(''):'<span class=empty>Nothing yet</span>')+'</div></section>'},
   media:()=>'<h1>Media</h1><p class="sub">Where your media is located.</p>'
     +'<section><h2>Library'+mech("mkv")+'</h2><p class="hint">Write the folder exactly as it looks on the host. Compose mounts the library into the container at the same path, so that is where flaggarr finds it too. Radarr and Sonarr must send paths inside this folder; anything outside it is left alone.</p>'
     +mediaRootRow()
-    +textField('movies_root','Movies root'+qm('Radarr\'s library path. Leave it empty to use Media root for films too.'),'',1,rootNote('movies_root'),1,'<button type="button" class="dflt" data-rootfetch="radarr" title="Fill in the library path Radarr reports">Fetch from Radarr</button>')
-    +textField('series_root','Series root'+qm('Sonarr\'s library path. Leave it empty to use Media root for series too.'),'',1,rootNote('series_root'),1,'<button type="button" class="dflt" data-rootfetch="sonarr" title="Fill in the library path Sonarr reports">Fetch from Sonarr</button>')
+    +textField('movies_root','Movies root'+qm('Radarr\'s library path. Leave it empty to use Media root for films too.'),'',1,rootNote('movies_root'),1,fetchBtn('radarr','Radarr'))
+    +textField('series_root','Series root'+qm('Sonarr\'s library path. Leave it empty to use Media root for series too.'),'',1,rootNote('series_root'),1,fetchBtn('sonarr','Sonarr'))
     +saveButton()+'</section>'
     ,
   languages:()=>'<h1>Languages</h1><p class="sub">Which language you hear, and which one you read. You choose which track within a language you get under <a href="#tracks">Tracks</a>.</p>'
@@ -2062,7 +2062,7 @@ function draw(){
   bazarrFresh();
   if(page==="overview"&&!welcomeShown){welcomeShown=true; let seen=false; try{seen=localStorage.getItem("flaggarr_welcome")==="1"}catch(e){} if(!seen)welcome()}
   if(page==="log")loadLog();
-  if(page==="connections"&&!conn)loadConn();
+  if((page==="connections"||page==="media")&&!conn)loadConn();
   if((page==="statistics"||page==="general"||page==="cleanup")&&!stats)loadStats();
   if(page==="users"&&!users)loadUsers();
   if(page==="cleanup"||page==="languages")loadTags();
@@ -2084,9 +2084,13 @@ function connButtons(id){   // Test and Save are greyed out until there is a hos
   const h=document.querySelector('#main input[data-cu="'+id+'"]'); if(!h)return; const empty=!h.value.trim();
   document.querySelectorAll('#main [data-test="'+id+'"],#main [data-save-conn="'+id+'"]').forEach(b=>b.disabled=empty)}
 document.addEventListener('input',e=>{const h=e.target.closest&&e.target.closest('#main input[data-cu]'); if(h)connButtons(h.dataset.cu)});
+/* Fetch from Radarr / Sonarr: greyed out until that connection has an address and a key and is switched on. */
+function arrReady(id){const t=conn&&conn.find(x=>x.id===id); return !!(t&&t.enabled!==false&&t.url&&t.key)}
+function fetchBtn(id,label){const ok=arrReady(id);
+ return '<button type="button" class="dflt" data-rootfetch="'+id+'"'+(ok?' title="Fill in the library path '+label+' reports"':' disabled title="Connect '+label+' under Connections first"')+'>Fetch from '+label+'</button>'}
 async function loadConn(){
   conn=(await (await fetch("/api/connections",{cache:"no-store"})).json()).services;
-  if(page==="connections"){drawn=null; draw()}
+  if(page==="connections"||page==="media"){drawn=null; lastHtml=null; draw()}
   conn.forEach(t=>testConn(t.id));
 }
 /* The dot, the warning on the tab and the Connected pill in the card heading are all drawn from
