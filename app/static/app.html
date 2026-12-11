@@ -1668,7 +1668,7 @@ function userCard(u){
    parts=[uk(audioList('audio_priority',false)),
     uk(subList('sub_rules',false)+grp('sub_rules','fallback','Subtitle language for foreign content',langList('sub_langs','','',1))),
     '<p class="hint"><span class="ondesk">Drag a type above Plain text to prefer it, or leave it below to use it only when nothing else fits.</span><span class="onphone">Move a type above Plain text to prefer it, or leave it below to use it only when nothing else fits.</span></p>'+uk(trackList()),
-    '<p class="hint">Does your TV, soundbar or receiver lack support for a format? Set it to Avoid, and a title only uses it when nothing matching your preferences is available for it.</p>'+uk(codecList())];
+    '<p class="hint">Does your TV, soundbar or receiver lack support for a format? Set it to Avoid, and a title only uses it when nothing matching your preferences is available.</p>'+uk(codecList())];
   }
   st.settings=saved;
   body=body.split('data-k=').join('data-uk=').split('data-rule=').join('data-urule=');
