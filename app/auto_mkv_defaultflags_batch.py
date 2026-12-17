@@ -135,7 +135,8 @@ def main():
         print("Done: %d files handled, %d errors." % (ok, failed))
     else:
         print("DRY RUN: %d files would be handled, %d errors." % (ok, failed))
-        print("Run again with --apply when it looks right.")
+        if not os.environ.get("FLAGGARR_FROM_UI"):
+            print("Run again with --apply when it looks right.")
 
 
 if __name__ == "__main__":

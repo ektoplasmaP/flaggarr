@@ -288,11 +288,28 @@ def handle_import(data):
             post_process(m, n)
 
 
+MAX_BODY = 2 * 1024 * 1024   # a Radarr or Sonarr webhook is a few kB, a settings save well under 1 MB
+
+
 class H(BaseHTTPRequestHandler):
     def do_POST(self):
-        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = -1
+        if n < 0 or n > MAX_BODY:                 # read nothing before this: the body would land in memory whoever sent it
+            self.send_response(413)
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            return
         body = self.rfile.read(n)
         if ui.handle_post(self, body, log):
+            return
+        if not ui.webhook_allowed(self.path):
+            log("webhook without the right key rejected (%s)" % ui._client(self))
+            self.send_response(403)
+            self.end_headers()
             return
         self.send_response(200)
         self.end_headers()

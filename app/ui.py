@@ -22,7 +22,13 @@ import subprocess
 import threading
 from datetime import datetime
 
-VERSION = "0.86.12.24"          # shown in the footer. Bumped on every delivered change, whatever file.
+# Shown in the footer and on the image. Bumped on every delivered change, whatever file:
+#   4th part  fixes, security fixes and small corrections
+#   3rd part  a new feature or a clear improvement (the 4th part goes back to 0)
+#   2nd part  a larger rebuild (the parts after it go back to 0)
+#   1st part  a new generation; 1.0.0.0 once flaggarr counts as stable
+# A critical fix is not a bigger step by itself: it gets the label "critical" on GitHub instead.
+VERSION = "0.86.13.0"
 
 # The program lives in the image (/app), everything this installation owns lives
 # in the mounted volume (/config): settings, logs, backups.
@@ -34,6 +40,7 @@ LOG_DIR = CONFIG_DIR + "/log"
 DEFAULTS = {
     # switches
     "listener": True,          # accept imports from Radarr/Sonarr
+    "webhook_key_on": False,   # webhooks must carry ?key= (off by default: switching it on means pasting the new address into Radarr, Sonarr and Bazarr)
     "mkv_flags_audio": True,   # default AUDIO flag written into the file (mkvpropedit)
     "mkv_flags_subs": True,    # default SUBTITLE flag written into the file (mkvpropedit)
     "plex_rescan": True,    # step 2: ask Plex to re-read the folder
@@ -105,14 +112,14 @@ DEFAULTS = {
     "signout_on": True,            # sign a browser out automatically after signout_min minutes
     "signout_min": "60",          # counted from sign-in; only used when signout_on is set
     "users_no_image_subs": False,  # per-user passes: never pick PGS or VobSub for shared accounts
-    "brute_on": False,             # lock the address after too many failed sign-ins
+    "brute_lock": True,            # lock the address after too many failed sign-ins (was brute_on, off by default; renamed so old installs get it on)
     "brute_tries": 5,             # number of failed attempts before the lockout kicks in
     "brute_reset_days": 7,        # a wrong sign-in is forgotten this many days after the last one
     # general
     "log_max_lines": 20000,                          # the listener log is trimmed to this once it grows 1.5x
     "job_log_max_mb": 2,                             # a job log is capped by size, not by line count
 }
-SWITCHES = ("alt_tag_radarr", "alt_tag_sonarr", "tag_all_users", "quickstart_done", "listener", "mkv_flags_audio", "mkv_flags_subs", "plex_rescan", "plex_audio", "plex_subs", "weekly_on", "weekly_cleanup", "weekly_plex", "use_quarantine", "auth_lan", "signout_on", "users_no_image_subs", "mp4_plex_select", "m4v_plex_select", "mov_plex_select", "mkv_plex_select", "brute_on")
+SWITCHES = ("alt_tag_radarr", "alt_tag_sonarr", "tag_all_users", "quickstart_done", "listener", "mkv_flags_audio", "mkv_flags_subs", "plex_rescan", "plex_audio", "plex_subs", "weekly_on", "weekly_cleanup", "weekly_plex", "use_quarantine", "auth_lan", "signout_on", "users_no_image_subs", "mp4_plex_select", "m4v_plex_select", "mov_plex_select", "mkv_plex_select", "brute_lock", "webhook_key_on")
 # Languages the page can choose from - the same list as LANGUAGE_CODES in auto_set_plex_defaults.py.
 # (name as Plex uses it, ISO 639-2 code as the mkv flag uses it)
 LANGUAGES = [("english", "eng"), ("swedish", "swe"), ("norwegian", "nor"), ("danish", "dan"),
@@ -425,6 +432,35 @@ def _sig(exp):
     return hmac.new(_secret().encode(), str(exp).encode(), "sha256").hexdigest()
 
 
+def owner_token():
+    """Issue second plus a random part: two sign-ins in the same second must not share a token,
+    or signing one of them out would sign out the other. Older cookies without the part still work."""
+    return "i%dr%s" % (int(time.time()), secrets.token_hex(6))
+
+
+def _revoked(tok):
+    """Tokens signed out with Log out. A cookie is only signed, never stored, so without this a copy
+    taken before Log out would keep working for 30 days."""
+    r = _read_raw().get("revoked")
+    return isinstance(r, dict) and tok in r
+
+
+def revoke_cookie(h):
+    """Log out: puts the caller's own token on the revoked list until it would have run out anyway."""
+    for bit in (h.headers.get("Cookie") or "").split(";"):
+        k, _, v = bit.strip().partition("=")
+        if k != COOKIE_NAME:
+            continue
+        tok, _, sig = v.partition(".")
+        if not tok or not hmac.compare_digest(sig, _sig(tok)):
+            continue                          # only a token we signed, so nobody can fill the list with junk
+        now = time.time()
+        r = _read_raw().get("revoked")
+        r = {t: e for t, e in r.items() if isinstance(e, (int, float)) and e > now} if isinstance(r, dict) else {}
+        r[tok] = int(now) + 31 * 86400
+        save_settings({"revoked": r})
+
+
 def _client(h):
     """The address to trust. X-Forwarded-For is a chain the caller can prepend to, so the first
     entry is whatever they felt like writing - only the LAST one was added by our own reverse
@@ -499,6 +535,24 @@ HEARD_FILE = CONFIG_DIR + "/heard.json"
 _heard_lock = threading.Lock()
 
 
+def webhook_key():
+    """The key the webhook addresses carry when Require a key is on. Made once, kept in settings.json."""
+    k = _read_raw().get("webhook_key")
+    if not (isinstance(k, str) and len(k) >= 16):
+        k = secrets.token_urlsafe(18)
+        save_settings({"webhook_key": k})
+    return k
+
+
+def webhook_allowed(path):
+    """True when a webhook may pass: the key is off, or the address carries the right one."""
+    if not read_settings().get("webhook_key_on"):
+        return True
+    from urllib.parse import urlparse, parse_qs
+    got = (parse_qs(urlparse(path).query).get("key") or [""])[0]
+    return bool(got) and hmac.compare_digest(got, webhook_key())
+
+
 def note_heard(source):
     """When Radarr, Sonarr or Bazarr last reached the listener, their Test button included.
     Kept in config/ so a restart does not forget it; the Listener card on Automation shows it."""
@@ -555,10 +609,11 @@ def signed_in(h):
         k, _, v = bit.strip().partition("=")
         if k == COOKIE_NAME:
             tok, _, sig = v.partition(".")
-            if tok.startswith("i") and tok[1:].isdigit() and hmac.compare_digest(sig, _sig(tok)):
+            m = re.fullmatch(r"i(\d+)(?:r[0-9a-f]{8,})?", tok)
+            if m and hmac.compare_digest(sig, _sig(tok)) and not _revoked(tok):
                 s = read_settings()
                 dur = max(1, int(s.get("signout_min") or 60)) * 60 if s.get("signout_on") else 30 * 86400
-                if int(tok[1:]) + dur > time.time():
+                if int(m.group(1)) + dur > time.time():
                     return True
     return False
 
@@ -601,7 +656,7 @@ def _recent_fails():
 def _locked_out(ip):
     s = read_settings()
     _forget_old_fails(s)
-    if not s.get("brute_on", True):
+    if not s.get("brute_lock", True):
         return False
     boundary = max(1, int(s.get("brute_tries", 5) or 5))
     n, t = _fails.get(ip, (0, 0))
@@ -625,7 +680,7 @@ def sign_in(h, pw):
             os.remove(NEW_PASSWORD_FILE)
         except OSError:
             pass
-        iss = "i%d" % int(time.time())            # issue time - signed_in applies the sign-out setting live
+        iss = owner_token()            # issue time - signed_in applies the sign-out setting live
         return "%s.%s" % (iss, _sig(iss)), None
     n, _ = _fails.get(ip, (0, 0))
     _fails[ip] = (n + 1, time.time())
@@ -686,8 +741,41 @@ def plex_pin_user(pin_id):
     return "", "%s (plex id %s)" % (str(me.get("username") or "?"), uid or "?")
 
 
+PIN_COOKIE = "flaggarr_pin"
+_pins = {}           # Plex pin id -> (nonce in that browser's cookie, when it was asked for)
+_pins_lock = threading.Lock()
+
+
+def _remember_pin(pin_id, nonce):
+    now = time.time()
+    with _pins_lock:
+        for k in [k for k, (_n, t) in _pins.items() if now - t > 1800]:
+            _pins.pop(k, None)
+        if len(_pins) > 500:                  # asked for by anyone, so it must not grow without end
+            _pins.clear()
+        _pins[str(pin_id)] = (nonce, now)
+
+
+def _pin_is_yours(h, pin_id):
+    """A pin id is a plain number, and every pin is made under flaggarr's one client id, so without
+    this anyone could poll someone else's pin and collect their session once they approve it."""
+    nonce = ""
+    for bit in (h.headers.get("Cookie") or "").split(";"):
+        k, _, v = bit.strip().partition("=")
+        if k == PIN_COOKIE:
+            nonce = v
+    with _pins_lock:
+        row = _pins.get(str(pin_id))
+    return bool(nonce and row and time.time() - row[1] <= 1800 and hmac.compare_digest(nonce, row[0]))
+
+
+def _forget_pin(pin_id):
+    with _pins_lock:
+        _pins.pop(str(pin_id), None)
+
+
 def user_cookie(uid):
-    tok = "u%s-%d" % (uid, int(time.time()))
+    tok = "u%s-%dr%s" % (uid, int(time.time()), secrets.token_hex(6))
     return "%s.%s" % (tok, _sig(tok))
 
 
@@ -699,9 +787,10 @@ def session_user(h):
         k, _, v = bit.strip().partition("=")
         if k == COOKIE_NAME:
             tok, _, sig = v.partition(".")
-            if tok.startswith("u") and "-" in tok and hmac.compare_digest(sig, _sig(tok)):
-                uid, _, iss = tok[1:].partition("-")
-                if iss.isdigit() and int(iss) + 30 * 86400 > time.time():
+            if tok.startswith("u") and "-" in tok and hmac.compare_digest(sig, _sig(tok)) and not _revoked(tok):
+                uid, _, iss = tok[1:].rpartition("-")
+                iss = iss.split("r")[0]
+                if uid and iss.isdigit() and int(iss) + 30 * 86400 > time.time():
                     return uid
     return None
 
@@ -793,7 +882,8 @@ def load_env():
 
 def env_status():
     d = read_env()
-    return [{"key": k, "label": r, "secret": secret, "value": d.get(k, "")} for k, r, secret in ENV_FIELDS]
+    return [{"key": k, "label": r, "secret": secret, "value": "" if secret else d.get(k, ""),
+             "set": bool(d.get(k))} for k, r, secret in ENV_FIELDS]   # a saved key or token is never sent back
 
 
 # id -> (title, url key, api key). The order is the order of the tabs.
@@ -807,7 +897,7 @@ SERVICES = [
 
 def services_status():
     d = read_env()
-    return [{"id": i, "label": r, "urlkey": u, "keykey": k, "url": d.get(u, ""), "key": d.get(k, ""),
+    return [{"id": i, "label": r, "urlkey": u, "keykey": k, "url": d.get(u, ""), "key": "", "has_key": bool(d.get(k)),
               "enabled": service_enabled(i, d)}
             for i, r, u, k in SERVICES]
 
@@ -871,7 +961,7 @@ def test_connection(service, url=None, key_name=None):
         return {"ok": False, "info": "unknown service"}
     d = read_env()
     url = (url if url is not None else d.get(row[2], "")).strip().rstrip("/")
-    key_name = (key_name if key_name is not None else d.get(row[3], "")).strip()
+    key_name = (key_name or d.get(row[3], "")).strip()      # an empty field tests the saved key
     if not url:
         return {"ok": False, "info": "no address"}
     if not key_name:
@@ -1035,6 +1125,7 @@ def _run_script(name, mode, log, extra=None):
                 "quarantine_trash" if name == "trash" else "quarantine_langs"]), exist_ok=True)
         except OSError:
             pass
+    env["FLAGGARR_FROM_UI"] = "1"           # the scripts leave out their "run again with --apply" hint for the shell
     if extra:
         env.update(extra)
     with _lock:
@@ -2537,7 +2628,10 @@ def job_outcome(lines, rc):
     if not text.strip():
         return "none", ""
     low = text.lower()
-    if "nothing to do" in low or re.search(r"\b0 (?:titles|files)\b", low):
+    # A job over two roots prints once per root, so one root with nothing to do must not
+    # outvote another that found something: "nothing" only when no count above zero shows up.
+    if ("nothing to do" in low or re.search(r"\b0 (?:titles|files)\b", low)) \
+            and not re.search(r"\b[1-9]\d* (?:titles?|files?)\b", low):
         return "nothing", ""
     return "ok", ""
 
@@ -2616,6 +2710,7 @@ def status(listener_log, start_time):
         "auth": password_set(),
         "next_weekly": _schedule_time["next"],
         "heard": heard(),
+        "webhook_key": webhook_key() if _s.get("webhook_key_on") else "",
     }
 
 
@@ -2961,6 +3056,7 @@ def handle_post(h, body, log):
             _json(h, {"ok": False, "msg": error})
         return True
     if p == "/api/logout":
+        revoke_cookie(h)
         h.send_response(200)
         h.send_header("Content-Type", "application/json")
         h.send_header("Set-Cookie", _cookie(h, "gone", 0))
@@ -2972,11 +3068,20 @@ def handle_post(h, body, log):
             _json(h, {"ok": False, "msg": "Plex sign-in is not available yet. The administrator has to connect Plex first, under Connections."})
             return True
         try:
-            _json(h, dict(plex_pin_new(), ok=True))
+            pin = plex_pin_new()
         except Exception:
             _json(h, {"ok": False, "msg": "could not reach plex.tv"})
+            return True
+        nonce = secrets.token_urlsafe(24)
+        _remember_pin(pin.get("id"), nonce)
+        secure = "; Secure" if h.headers.get("X-Forwarded-Proto", "").lower() == "https" else ""
+        _json(h, dict(pin, ok=True), "%s=%s; Path=/api/plex_pin_check; Max-Age=1800; HttpOnly; SameSite=Lax%s"
+              % (PIN_COOKIE, nonce, secure))
         return True
     if p == "/api/plex_pin_check":
+        if not _pin_is_yours(h, data.get("id")):    # only the browser that asked for this pin may collect it
+            _json(h, {"ok": False, "done": True, "msg": "This sign-in has expired. Start it again."})
+            return True
         try:
             r = plex_pin_user(data.get("id"))
         except (TypeError, ValueError):
@@ -2988,7 +3093,7 @@ def handle_post(h, body, log):
             _json(h, {"ok": False, "wait": True})
         elif r[0] == "@owner":
             log("UI: owner %s signed in with Plex from %s" % (r[1], _client(h)))
-            tok = "i%d" % int(time.time())
+            tok = owner_token()
             body = json.dumps({"ok": True, "name": r[1]}).encode("utf-8")
             h.send_response(200)
             h.send_header("Content-Type", "application/json")
@@ -3008,6 +3113,8 @@ def handle_post(h, body, log):
         else:
             log("UI: Plex sign-in refused from %s - %s has no share here" % (_client(h), r[1]))
             _json(h, {"ok": False, "done": True, "msg": "That Plex account has no access to this server"})
+        if r is not None:
+            _forget_pin(data.get("id"))      # used once: approved, refused or no share
         return True
     _u_uid = session_user(h)
     if _u_uid and p == "/api/user_profile":
@@ -3025,6 +3132,7 @@ def handle_post(h, body, log):
         h.wfile.write(b'{"ok": false, "msg": "sign in"}')
         return True
     if p == "/api/logout":
+        revoke_cookie(h)
         h.send_response(200)
         h.send_header("Content-Type", "application/json")
         h.send_header("Set-Cookie", _cookie(h, "x", 0))
@@ -3044,7 +3152,7 @@ def handle_post(h, body, log):
         h.send_response(200)
         h.send_header("Content-Type", "application/json")
         if new_value:
-            iss = "i%d" % int(time.time())        # same shape signed_in expects, so the new password signs you in
+            iss = owner_token()        # same shape signed_in expects, so the new password signs you in
             h.send_header("Set-Cookie", _cookie(h, "%s.%s" % (iss, _sig(iss)), 30 * 86400))
         else:
             h.send_header("Set-Cookie", _cookie(h, "x", 0))
@@ -3080,14 +3188,15 @@ def handle_post(h, body, log):
         apply_track_order(s)
         save_settings(s)
         if was_open and s.get("auth_lan") and password_set() and not signed_in(h):
-            _iss = "i%d" % int(time.time())        # you asked for the lock; you are not who it locks out
+            _iss = owner_token()        # you asked for the lock; you are not who it locks out
             set_cookie = _window_cookie(h, "%s.%s" % (_iss, _sig(_iss)))
         elif not was_open and not s.get("auth_lan") and from_lan(h):
             set_cookie = _cookie(h, "gone", 0)    # the lock is off, so the session it needed goes quietly with it
         log("UI: settings saved " + json.dumps({k: data[k] for k in data if k in s}, ensure_ascii=False))
         reply = {"ok": True, "settings": s}
     elif p == "/api/connections":
-        d = {k: data[k] for k, _, _ in ENV_FIELDS if k in data}
+        d = {k: ("" if data[k] is None else data[k]) for k, _, secret in ENV_FIELDS
+             if k in data and (not secret or data[k] is None or str(data[k]).strip())}   # empty keeps the saved key, null removes it
         d.update({k: str(data[k]) for k in data if k.endswith("_ENABLED")})
         save_env(d)
         _icon_cache.clear()
