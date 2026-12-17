@@ -112,7 +112,7 @@ settings call returns.
 | `auth_lan` | on | the password is required from everywhere. Turn it off to exempt the home network, which is judged on the address the request arrived from, not on a header: private ranges, loopback and overlay networks count as local, a public address does not, so remote still needs the password. Left on because Docker's userland proxy can make every request look local |
 | `signout_on` | on | sign a browser out automatically |
 | `signout_min` | 60 | after this many minutes from sign-in, when `signout_on` is set |
-| `brute_on` | off | lock the address after too many failed sign-ins |
+| `brute_lock` | on | lock the address after too many failed sign-ins |
 | `brute_tries` | 5 | failed attempts before the lockout |
 | `brute_reset_days` | 7 | a wrong sign-in is forgotten this many days after the last one |
 

@@ -533,7 +533,7 @@ def main():
     elif args.apply:
         log("Changed %d titles." % changed)
     else:
-        log("DRY RUN - %d titles would change. Run again with --apply." % changed)
+        log("DRY RUN - %d titles would change.%s" % (changed, "" if os.environ.get("FLAGGARR_FROM_UI") else " Run again with --apply."))
 
 
 if __name__ == "__main__":

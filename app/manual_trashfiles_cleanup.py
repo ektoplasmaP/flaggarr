@@ -357,7 +357,8 @@ def main():
 
     if not args.apply:
         print("DRY RUN - nothing has been changed.")
-        print("Run again with --apply when the list looks right.")
+        if not os.environ.get("FLAGGARR_FROM_UI"):
+            print("Run again with --apply when the list looks right.")
         return
 
     manifest_path = os.path.join(args.quarantine, "manifest.tsv")
