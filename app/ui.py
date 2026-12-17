@@ -22,7 +22,13 @@ import subprocess
 import threading
 from datetime import datetime
 
-VERSION = "0.86.12.26"          # shown in the footer. Bumped on every delivered change, whatever file.
+# Shown in the footer and on the image. Bumped on every delivered change, whatever file:
+#   4th part  fixes, security fixes and small corrections
+#   3rd part  a new feature or a clear improvement (the 4th part goes back to 0)
+#   2nd part  a larger rebuild (the parts after it go back to 0)
+#   1st part  a new generation; 1.0.0.0 once flaggarr counts as stable
+# A critical fix is not a bigger step by itself: it gets the label "critical" on GitHub instead.
+VERSION = "0.86.13.0"
 
 # The program lives in the image (/app), everything this installation owns lives
 # in the mounted volume (/config): settings, logs, backups.
