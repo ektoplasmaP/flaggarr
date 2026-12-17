@@ -347,7 +347,7 @@ body.userview::before{content:none}
  main{padding:64px 16px 60px}
  .row:has(.field),.row:has(.secret),.row:has(>input){flex-direction:column;align-items:stretch;gap:8px}
  .row:has(.field) .v,.row:has(.secret) .v,.row:has(>input) .v{max-width:none}
- .row .secret{width:100%}
+ .row .secret{width:100%} .row>[data-keyrm]{align-self:flex-end}
  .row .secret input,.row>input{width:100%;box-sizing:border-box}
  .row .field{width:100%} .field.withnote.noteleft{flex-direction:column;align-items:stretch;gap:4px} .noteleft .fieldnote{order:0;max-width:none;text-align:left}
  .row .fieldrow{width:100%}
@@ -1794,7 +1794,7 @@ function connCard(t){
   return '<section class="'+(off?"offconn":"")+'"><h2><span style="display:flex;align-items:center;gap:8px">'+icon(t)+esc(t.label)+'</span>'+(off?'<span class="pill">Switched off</span>':(r?'<span class="pill '+(r.ok?"on":"off")+'">'+(r.ok?"Connected":"Not connected")+'</span>':""))+(t.id==="plex"?mech("plex"):"")+'</h2>'
    +'<div class="row"><div class="v"><b>Enabled</b><small>Off: flaggarr acts as if this connection was never filled in: '+OFFNOTE[t.id]+'. The address and key are kept and Test still works, so you can switch it back on without typing them again.</small></div><label class="sw"><input type="checkbox" data-cen="'+t.id+'"'+(off?"":" checked")+'><i></i></label></div>'
    +'<div class="row"><div class="v"><b>Host</b></div><div class="field"><input type="text" data-cu="'+t.id+'" data-schema="'+esc(u.schema)+'" value="'+esc(u.host)+'" placeholder="your-server"><span class="kolon">:</span><input type="number" min="1" max="65535" data-cp="'+t.id+'" value="'+esc(u.port)+'" placeholder="'+dflt+'" title="Port"></div></div>'
-   +'<div class="row"><div class="v"><b>'+keyOf+'</b> <span class="qmark" title="'+(t.id==="plex"?'Plex Web → any item → ⋯ → Get Info → View XML → X-Plex-Token in the address bar':esc(t.label)+' → Settings → General → Security → API Key')+'">?</span></div><div class="secret"><input type="password" id="ck_'+t.id+'" data-ck="'+t.id+'" value="" placeholder="'+(t.has_key?'Saved. Type to replace':'')+'" autocomplete="off">'+eyeBtn("ck_"+t.id)+'</div></div>'
+   +'<div class="row"><div class="v"><b>'+keyOf+'</b> <span class="qmark" title="'+(t.id==="plex"?'Plex Web → any item → ⋯ → Get Info → View XML → X-Plex-Token in the address bar':esc(t.label)+' → Settings → General → Security → API Key')+'">?</span></div><div class="secret"><input type="password" id="ck_'+t.id+'" data-ck="'+t.id+'" value="" placeholder="'+(t.has_key?'Saved. Type to replace':'')+'" autocomplete="off">'+eyeBtn("ck_"+t.id)+'</div>'+(t.has_key?'<button type="button" class="dflt" data-keyrm="'+t.id+'" title="Delete the saved '+keyOf.toLowerCase()+'">Remove</button>':'')+'</div>'
    +'<div class="testRow"><span style="flex:1"></span><span class="testsvar '+(r&&!noaddr?(r.ok?'ok':'error'):'')+'" id="testsvar">'+(r&&!noaddr?infoHtml(r.info):'')+'</span><span class="saved" id="saved"></span>'
    +'<button type="button" data-test="'+t.id+'"'+(u.host?'':' disabled')+'>Test</button><button class="prim" data-save-conn="'+t.id+'"'+(u.host?'':' disabled')+'>Save</button></div></section>';
 }
@@ -2170,11 +2170,15 @@ async function save(){
   const r=await (await fetch("/api/settings",{method:"POST",body:JSON.stringify(d)})).json();
   if(!r.ok){alert(r.msg);return} showSaved(); drawn=null; await load();
 }
+async function removeKey(id){const t=conn.find(x=>x.id===id); if(!t)return; const d={}; d[t.keykey]=null;
+  const r=await (await fetch("/api/connections",{method:"POST",body:JSON.stringify(d)})).json(); if(!r.ok){alert(r.msg);return}
+  t.has_key=false; delete connst[id]; lastHtml=""; drawn=null; await load()}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-keyrm]"); if(b)removeKey(b.dataset.keyrm)});
 async function saveConn(id){
   const t=conn.find(x=>x.id===id); if(!t)return;
   const d={}; d[t.urlkey]=buildUrl(id); d[t.keykey]=document.querySelector('#main input[data-ck="'+id+'"]').value; d[id.toUpperCase()+"_ENABLED"]=document.querySelector('#main input[data-cen="'+id+'"]').checked?"1":"0";
   const r=await (await fetch("/api/connections",{method:"POST",body:JSON.stringify(d)})).json();
-  if(!r.ok){alert(r.msg);return} showSaved(); t.url=d[t.urlkey]; t.has_key=t.has_key||!!d[t.keykey].trim(); t.enabled=d[id.toUpperCase()+"_ENABLED"]==="1"; lastHtml=""; await load(); testConn(id);
+  if(!r.ok){alert(r.msg);return} showSaved(); t.url=d[t.urlkey]; t.has_key=t.has_key||!!d[t.keykey].trim(); t.enabled=d[id.toUpperCase()+"_ENABLED"]==="1"; lastHtml=""; drawn=null; await load(); testConn(id);
 }
 const ALIAS={audio:"languages",subtitles:"languages",demo:"users"};   // the first two were split into pages; #demo is the Users page with demo mode open
 function hashPage(){let h=location.hash.slice(1)||"overview"; if(h.startsWith("demo"))h="demo"; return ALIAS[h]||h}   // #demo/3 is still the demo

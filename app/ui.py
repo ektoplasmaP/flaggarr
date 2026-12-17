@@ -3088,7 +3088,8 @@ def handle_post(h, body, log):
         log("UI: settings saved " + json.dumps({k: data[k] for k in data if k in s}, ensure_ascii=False))
         reply = {"ok": True, "settings": s}
     elif p == "/api/connections":
-        d = {k: data[k] for k, _, secret in ENV_FIELDS if k in data and (not secret or str(data[k]).strip())}   # an empty key field keeps the saved key
+        d = {k: ("" if data[k] is None else data[k]) for k, _, secret in ENV_FIELDS
+             if k in data and (not secret or data[k] is None or str(data[k]).strip())}   # empty keeps the saved key, null removes it
         d.update({k: str(data[k]) for k in data if k.endswith("_ENABLED")})
         save_env(d)
         _icon_cache.clear()
