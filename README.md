@@ -3,275 +3,318 @@
   <img src=".github/assets/logo-light.png" alt="flaggarr" width="380">
 </picture></p>
 
-Decides which audio track and which subtitle track every film and episode in
-Plex starts with, by rules you set, on every TV, phone and browser, without
-anyone opening a menu.
+flaggarr sets the audio track and the subtitle track that each film and episode
+in Plex starts with. It uses rules that you set. The result is the same on each
+TV, phone and browser, and it is not necessary to open a menu.
 
-The rules are yours. Which languages you understand and which you read. For
-each spoken language: no subtitles, subtitles in the same language, or
-subtitles in your language. Whether forced subtitles, SDH, Blu-ray and DVD
-picture subtitles may be used at all, and in which order. Which audio codec
-wins when a file carries several. A second set of rules for titles carrying a
-tag, so dubbed animation can follow its own order. Each person your Plex
-server is shared with can answer a few questions and get their own rules,
-while the files stay yours.
+The rules are yours. You set these items:
 
-Plex has no setting for any of this. It remembers whatever track was last
-chosen for a title, and new files arrive with whatever track the release group
-marked as default. flaggarr fixes both: it marks the right tracks inside the
-file as it arrives, and corrects the choice Plex has saved.
+- The languages that you understand, and the languages that you read.
+- For each spoken language: no subtitles, subtitles in the same language, or
+  subtitles in your language.
+- If flaggarr can use forced subtitles, SDH subtitles, and Blu-ray and DVD
+  picture subtitles, and in which order.
+- The audio codec that flaggarr selects when a file has more than one.
+- A second set of rules for titles that have a tag. For example, dubbed
+  animation can use its own order.
+
+Each person that you share your Plex server with can answer some questions and
+get their own rules. The files stay yours.
+
+Plex has no setting for this. Plex keeps the last track that a person selected
+for a title. A new file comes with the default track that the release group
+selected. flaggarr corrects the two problems. It sets the correct default tracks
+in the file when the file arrives, and it corrects the selection that Plex keeps.
 
 ## What you need
 
-- **Plex** - the media server. flaggarr talks to it to re-read new files and
-  to correct the saved track choice.
-- **Radarr** (films) and **Sonarr** (series) - the programs that download and
-  file your library. They tell flaggarr when a file has arrived, and which
-  language it was made in. Without them nothing triggers.
-- **Bazarr** - optional. It fetches subtitles for Radarr and Sonarr. When it
-  tells flaggarr about each subtitle it fetches (step 7 below), the new
-  subtitle is picked in Plex right away. The cleanup job that removes subtitle
-  files in languages you do not want also reads its tags from Bazarr.
-- **Docker** - flaggarr runs as one container, next to the others.
+- Plex, the media server. flaggarr sends requests to Plex to read new files
+  again and to correct the saved track selection.
+- Radarr (films) and Sonarr (series), the applications that download your
+  library and put it in order. They tell flaggarr when a file arrives, and the
+  original language of the file. Without them, flaggarr gets no new files and
+  no original languages.
+- Bazarr (optional), the application that gets subtitles for Radarr and Sonarr.
+  When Bazarr tells flaggarr about each subtitle that it gets (step 9 below),
+  Plex uses the new subtitle approximately 1 minute later. The cleanup job that
+  removes subtitle files in unwanted languages also reads its tags from Bazarr.
+- Docker. flaggarr operates as one container, next to your other containers.
 
-Nothing in the code is tied to one kind of host, but the default paths and the
-time zone are shaped for the machine it grew up on, so expect to change them.
+The code is not specific to one type of host. But the default paths and the
+time zone are for the host where flaggarr started. Change them as necessary
+for your host.
 
-What it does in detail, the rules, and every script are described in
-[REFERENCE.md](REFERENCE.md). Every setting, its default value and what it
-means is listed in [DEFAULTS.md](DEFAULTS.md).
-
-## How it works
-
-When Radarr or Sonarr files a new download it sends flaggarr a message (a
-webhook). flaggarr then marks the right audio and subtitle track as the default
-inside the file (mkv only - other formats cannot carry the mark), asks Plex to
-re-read the folder, and corrects the track Plex has saved for that title. The
-last step covers what the mark cannot: external .srt files, mp4, m4v and mov,
-and titles Plex had already made a choice for.
-
-The mark in the file is the same for everyone. The choice in Plex is saved per
-account, and flaggarr sets it once for you and once for each person you share
-your server with, by their own rules. Four people can watch the same film and
-each get their own audio and subtitles.
-
-A weekly pass over the whole library catches anything that was missed, and can
-also set the Plex selections again for every title. Two
-cleanup jobs remove subtitle files in languages nobody wants and the leftovers
-Radarr and Sonarr leave behind.
-
-The settings all live on a web page on port 8899. `compose.yaml` holds the
-things a web page cannot set: the mounts, the port and the user.
-
-## Everyone who shares your Plex server
-
-The flags inside the files are the same for everyone, but the track Plex saves
-is per account. So every person your server is shared with can have rules of
-their own, and flaggarr applies them for that account after it has applied
-yours. A child who only wants dubbed audio, a partner who reads a different
-language, a parent who needs subtitles on everything: each gets what they
-asked for, on every device they sign in to, and nobody has to touch a menu.
-
-They set it up themselves. On the sign-in page, **Continue with Plex** takes a
-plex.tv PIN, so no password ever reaches flaggarr, and shows them one page of
-their own and nothing else. Six questions:
-
-1. **Hearing** - hard of hearing? Subtitles on for every language, and the
-   hearing-impaired version first when there is one.
-2. **Languages** - the languages they understand, in order.
-3. **Audio** - original language, or dubbed into theirs.
-4. **Subtitles** - only when the film is foreign, always, or never.
-5. **Forced** - forced lines only when there is no full track, or also for
-   languages they understand.
-6. **Finish** - a summary, with *I'm happy with this* or *Fine-tune*.
-
-**Fine-tune** opens the full editor, the same per-language tables, subtitle
-types and codec rules you have, with their answers already filled in. A link
-on the first screen, *Just use the administrator's defaults*, keeps their
-profile off, and they follow your settings. Coming back later lands on a page
-that shows what is saved, with *Start over*, *View summary* and *Fine-tune*.
-
-You see all of it on the **Users** page: every account the server is shared
-with, which ones set themselves up and when, and the profile behind each card.
-You can edit a profile, which asks first since the account is not told, reset
-one to follow your settings again, or reset all of them. Two settings under
-Tracks reach every account whatever their profile says: **Never use
-image-based subtitles** and **Use tag rules for all users**. **Demo mode**
-walks through the guest page in a sandbox where nothing is saved, so you can
-see what they will see.
-
-A profile only takes effect once it is enabled. Answers filled in on a profile
-that is switched off change nothing, and that account follows your settings.
+[REFERENCE.md](REFERENCE.md) gives the details: what flaggarr does, the rules
+and each script. [DEFAULTS.md](DEFAULTS.md) gives each setting, its default
+value and its meaning.
 
 ## Install
 
-1. Make a folder for it and put a copy of
-   [`compose.example.yaml`](compose.example.yaml) there as `compose.yaml`. It pulls the ready-made image
-   `ghcr.io/ektoplasmap/flaggarr`, so there is nothing to clone or build.
-2. Point the media volume at your library. That path must be the **same inside
-   and outside** the container, so the paths Radarr and Sonarr send in the
-   webhook work without translation. `PUID`/`PGID` start commented out, which
-   runs the program as root - that works everywhere, and you can narrow it
-   later (see below).
-3. Start it with `docker compose up -d`. A NAS with a container manager in its
-   own web interface can instead make a project pointing at this folder.
-4. Open `http://<the-host>:8899/`. It asks you to pick a password before it
-   shows anything else. After that a **Quick start** wizard asks
-   four questions, and the rest of the page stays out of reach until it is
-   finished or skipped.
-5. Fill in Connections (Plex, Radarr, Sonarr, Bazarr). A saved API key or
-   token is never shown again: the field stays empty, an empty field keeps the
-   saved key, a new one typed in replaces it, and **Remove** deletes it.
-   Under Media, **Media root** shows the library folders mounted in
-   `compose.yaml`. Set **Movies root** and **Series root** there, or let
-   **Fetch from Radarr** and **Fetch from Sonarr** fill them in. Nothing outside
-   them is touched, so an import on a path they do not cover is dropped. Then
-   set your languages under Languages, and the track types and codecs under
+A minimal `compose.yaml`:
+
+```yaml
+services:
+  flaggarr:
+    image: ghcr.io/ektoplasmap/flaggarr:latest
+    container_name: flaggarr
+    restart: unless-stopped
+    ports:
+      - 8899:8899
+    volumes:
+      - /path/to/flaggarr/config:/config
+      - /path/to/media:/path/to/media
+    environment:
+      - TZ=Europe/Stockholm
+      - PUID=1000
+      - PGID=1000
+```
+
+| Line | Function |
+|---|---|
+| `image` | The ready-made image. `:latest` follows each release. |
+| `container_name` | The name of the container. The `docker logs` and `docker exec` commands in this file use the name `flaggarr`. |
+| `restart` | Docker starts flaggarr again after the host starts again. |
+| `ports` | The web page and the webhook use port 8899. To use a different port on the host, change only the left number, for example `8080:8899`. |
+| `/config` | The folder for the settings, the logs and the backups. flaggarr makes the contents when it starts for the first time. On Synology, for example `/volume1/docker/flaggarr/config`. |
+| media | Your media library. Write the same path on the two sides of the colon, because Radarr and Sonarr send these paths in the webhook. On Synology, for example `/volume1/PlexMedia:/volume1/PlexMedia`. Add one line for each library folder. |
+| `TZ` | Your time zone. The weekly scan starts at the time that you set, in this time zone. |
+| `PUID`, `PGID` | The account that flaggarr uses. Use the account that your other *arr containers use. Over SSH, `id -u` and `id -g` show the numbers. 1000 is the first user on most Linux systems. On Synology, users start at 1026 and the group `users` is 100. On Unraid, use 99 and 100. Without these two lines, flaggarr operates as root. |
+
+1. Make a folder for flaggarr with a `config` folder in it, and put a
+   `compose.yaml` there. Give the account in `PUID` and `PGID` read and write
+   access to `config` and to the media library.
+2. Change the paths, `TZ`, `PUID` and `PGID` for your host.
+3. Start flaggarr with `docker compose up -d`. On a NAS that has a container
+   manager in its web interface, you can make a project for this folder instead.
+4. Open `http://<the-host>:8899/`, for example `http://192.168.1.10:8899/`.
+   Use your port if you changed it. First, flaggarr asks you to select a
+   password. It shows nothing more until you do this. Then a **Quick start**
+   wizard asks four questions. The other pages stay closed until you complete or
+   skip the wizard.
+5. Type the connection data under Connections (Plex, Radarr, Sonarr, Bazarr).
+   flaggarr does not show a saved API key or token again. An empty field keeps
+   the saved key. A new key replaces the saved key. **Remove** deletes the
+   saved key.
+6. Go to Media. **Media root** shows the library folders that `compose.yaml`
+   mounts. Set **Movies root** and **Series root**, or click **Fetch from
+   Radarr** and **Fetch from Sonarr** to set them. flaggarr ignores imports and files outside these folders.
+7. Set your languages under Languages. Set the track types and codecs under
    Tracks.
-6. In Radarr and Sonarr, add the webhook address shown under Automation, with
-   the triggers On Import and On Upgrade. On Rename works too, which is worth
-   having after a library reorganisation. Press Test there: **Last heard** under
-   Automation -> Listener shows Radarr or Sonarr "just now" once it got through.
-   **Require a key** under the same heading makes the addresses carry a key, so
-   nobody else on the network can send fake imports. Switch it on before you
-   copy the addresses, or paste the new ones in again afterwards.
-7. If you use Bazarr, paste the command shown under Automation -> Listener ->
-   Bazarr into Bazarr -> Settings -> Subtitles -> Post-processing and tick it
-   on. Bazarr often finds subtitles hours after the import; with this, each one
-   is picked in Plex a minute after Bazarr fetches it, instead of at the next
-   weekly run.
+8. In Radarr and Sonarr, add the webhook address from Automation, with the
+   triggers On Import and On Upgrade. On Rename also works, and it is useful
+   after you reorganize the library. Click Test in Radarr or Sonarr. When the
+   message arrives, **Last heard** under Automation -> Listener shows "just
+   now" for Radarr or Sonarr.
+   Before you copy the addresses, set **Require a key** to on and save. Then
+   other devices on the network cannot send false imports. If you set it to on
+   later, paste the new addresses again.
+9. If you use Bazarr, copy the command from Automation -> Listener -> Bazarr.
+   Paste it into Bazarr -> Settings -> Subtitles -> Post-processing, and set it
+   to on. Bazarr often finds subtitles some hours after the import. With this
+   command, Plex uses each new subtitle approximately 1 minute after Bazarr
+   gets it.
 
-Nothing is written to your library until you say so: every job has a dry run.
-The cleanup jobs follow the **Use quarantine** switch on the Cleanup page. On,
-which is the default, a removed file is moved to the quarantine folder with a
-manifest and can be put back. Off, those jobs delete for good, and the weekly
-run does it unattended.
+You can do a dry run of each job before it writes to your library. The cleanup
+jobs obey the **Use quarantine** switch on the Cleanup page. When the switch is
+on (the default), a job moves a file to the quarantine folder with a manifest,
+and you can restore the file. When the switch is off, the cleanup jobs delete
+files permanently. If **Clean up first** under Automation is on, the weekly scan
+also does this without supervision.
 
-The program is `app/`, and it is copied into the image at build time. `config/`
-holds what this installation owns: `settings.json`, `log/`, `backup/`, `undo/`,
-`tag_map.json`, and the password-reset files. It is created on first run, so a
-clone starts from the built-in defaults, which is why `config/` is gitignored.
+The application is in `app/`, and the build copies it into the image. `config/`
+contains the data of this installation: `settings.json`, `log/`, `backup/`,
+`undo/`, `tag_map.json` and the password-reset files. flaggarr makes `config/` when it starts for the first time. git ignores `config/`, so a clone starts with the default settings.
 
-## Updating
+## Update
 
-Pull the new image and start again: Container Manager -> Project flaggarr ->
-Build (it pulls when there is nothing to build), or `docker compose pull &&
-docker compose up -d` elsewhere. Settings are read on every event, so a
-settings change never needs a restart, but the code lives in the image and
-does need the new one.
+Get the new image and start the container again. In Container Manager, go to
+Project flaggarr -> Build. When there is nothing to build, this gets the new
+image. On other hosts, use this command:
 
-To run from a clone of this repo instead, swap the `image:` line in
-`compose.yaml` for `build: .` as the example shows, and build after each
-pull. Your `compose.yaml` is gitignored, so your own paths stay out of the repo.
+    docker compose pull && docker compose up -d
+
+flaggarr reads the settings at each event, so it is not necessary to restart after you change a setting. But the code is in the image, so a new version
+comes only with the new image.
+
+To use a clone of this repository, change the `image:` line in `compose.yaml`
+to `build: .`, as `compose.example.yaml` shows. Then build again after each pull. git
+ignores your `compose.yaml`, so your own paths do not go into the repository.
+
+## How it works
+
+When Radarr or Sonarr adds a new download to the library, it sends a message (a
+webhook) to flaggarr. Then flaggarr does these steps:
+
+1. It sets the correct default audio track and subtitle track in the file. This
+   step is for mkv files only, because other file formats cannot keep this mark.
+2. It tells Plex to read the folder again.
+3. It corrects the track that Plex keeps for the title.
+
+Step 3 covers what the mark in the file cannot do. It covers external .srt
+files, mp4, m4v and mov files, and titles that already have a selection in Plex.
+
+The mark in the file is the same for all persons. But Plex keeps the track
+selection for each account. flaggarr sets it one time for you, and one time for
+each person that you share your server with, by the rules of that person. Thus,
+four persons can watch the same film, and each person gets their own audio and
+subtitles.
+
+Each week, flaggarr does a scan of the full library and finds files that it did
+not set before. The weekly scan can also set the Plex selections again for each
+title. Two cleanup jobs remove subtitle files in unwanted languages, and subtitle
+files that have no video file or that are copies.
+
+All settings are on a web page on port 8899. The file `compose.yaml` contains
+the items that the web page cannot set: the mounts, the port and the user.
+
+## Each person who shares your Plex server
+
+Each person that you share your server with can have their own rules.
+flaggarr applies these rules for that account after it applies your rules. For
+example, a child can get only dubbed audio, and a parent can get subtitles for
+all titles.
+
+Each person does their own setup. On the sign-in page, **Continue with Plex**
+uses a PIN from plex.tv. Thus, no password goes to flaggarr. The person sees
+one page of their own and nothing more. The page asks six questions:
+
+1. Hearing: Is the person hard of hearing? If yes, subtitles are on for all
+   languages, and the hearing-impaired version is first when there is one.
+2. Languages: the languages that the person understands, in order.
+3. Audio: the original language, or a version dubbed in the language of the
+   person.
+4. Subtitles: only for a foreign film, always, or never.
+5. Forced: forced subtitles only when there is no full subtitle track, or also
+   for languages that the person understands.
+6. Finish: a summary, with *I'm happy with this* or *Fine-tune*.
+
+**Fine-tune** opens the full editor. The editor has the same per-language
+tables, subtitle types and codec rules that you have, and the answers of the
+person are already in it. A link on the first screen, *Just use the
+administrator's defaults*, keeps the profile of the person off. Then the person
+uses your settings. When the person opens the page again later, the page shows
+the saved settings, with *Start over*, *View summary* and *Fine-tune*.
+
+The **Users** page shows all of this to you. It shows each account that you
+share the server with, the accounts that did their own setup and when, and the
+profile of each account. You can edit a profile. flaggarr asks you to confirm
+first, because the account does not get a message about the change. You can
+also reset one profile or all profiles to your settings.
+
+Two settings under Tracks apply to all accounts, whatever their profiles
+contain: **Never use image-based subtitles** and **Use tag rules for all
+users**. **Demo mode** shows the guest page in a test area that saves nothing.
+
+A profile has an effect only when it is on. If a profile is off, its answers
+have no effect, and that account uses your settings.
+
+## Sign-in
+
+flaggarr writes to your media files, so it never operates without a password.
+
+When you open the page for the first time, it asks you to select a password. It
+shows nothing more: no settings, no jobs and no data until a password is set.
+There is no user name. The password is the full sign-in. Imports continue to
+work during this time, because the webhook from Radarr and Sonarr is not part of
+the page.
+
+After this, flaggarr asks for the password from all networks, the home network
+also. **Require sign-in on local network** on the Security page is on by
+default. Set it to off, and flaggarr does not ask for a password on the home
+network. All other networks must still use the password.
+
+flaggarr finds the home network from the address that the request came from. It
+reads this address from the socket, never from a header, because the sender
+writes `X-Forwarded-For` and `X-Real-IP`. Private address ranges, loopback and
+overlay networks such as Tailscale are local. A public address is not local.
+Thus, if your router sends port 8899 directly to the container, flaggarr treats
+the requests as remote and asks for the password.
+
+flaggarr cannot see one case. If Docker publishes the port through its userland
+proxy, all requests come from the bridge gateway, and they look local. Because
+of this, the switch is on by default.
+
+After five incorrect passwords in sequence, flaggarr locks that address for five
+minutes. When incorrect passwords come from many addresses at the same time, the
+sign-in closes for all addresses for five minutes. The two locks are on by
+default. You set them under Security.
+
+**Log out** ends that session permanently. A copy of the cookie also becomes
+invalid. **Sign out everyone** under Security ends all sessions at the same
+time, on all devices and for all Plex accounts. A sign-in with Plex completes
+only in the browser that started it.
+
+If you forget the password, make an empty file `config/RESET_PASSWORD`. At the
+next request, flaggarr sets a new random password and writes it to
+`config/NEW_PASSWORD.txt`.
+
+## The user that flaggarr uses
+
+The container starts as root. It gives `/config` to the user in `PUID` and
+`PGID`, and changes to that user before the application starts. Without
+`PUID` and `PGID`, flaggarr operates as root. This works on all hosts, but it
+gives flaggarr more access than necessary.
+
+The account must have read and write access to the media library, because
+mkvpropedit writes to the files and the cleanup jobs move them.
+
+On a network share, the file owner is not always sufficient. A folder that you
+make in the file manager of the host often uses an ACL, not the Unix owner. In
+this case, flaggarr cannot write to `/config`, although the files have the
+correct owner. Give the user read and write access in that file manager, for the
+folder and all items in it. Do the same for the media share.
 
 ## The version
 
-`VERSION` in `app/ui.py` is the only place the version is written, and the
-footer on the page reads it directly, so the footer is always true. The build
-also stamps it onto the image as OCI metadata, which is what `docker inspect`
-and Container Manager report. The published image gets it from the same file:
-every push to `main` becomes `:latest` and also `:0.86.13.0` (whatever the
-number is), and a number not released before gets a GitHub Release listing
-the merged changes. A release that fixes a security problem is marked
-critical on GitHub.
+`VERSION` in `app/ui.py` is the only location of the version number. The footer
+of the page reads it directly, so the footer is always correct. The build also
+writes the number to the image as OCI metadata. `docker inspect` and Container
+Manager show this value.
+
+The published image gets the version from the same file. Each push to `main`
+makes `:latest` and a tag with the number, for example `:0.86.13.0`. A new
+number also gets a GitHub Release with a list of the merged changes. A security
+repair has the label `critical` on its pull request.
 
 The number has four parts:
 
 | Part | Goes up for |
 |---|---|
-| 4th | fixes, security fixes and small corrections |
-| 3rd | a new feature or a clear improvement; the 4th part starts over at 0 |
-| 2nd | a larger rebuild; the parts after it start over at 0 |
-| 1st | a new generation; 1.0.0.0 once flaggarr counts as stable |
+| 4th | repairs, security repairs and small corrections |
+| 3rd | a new function or a clear improvement. The 4th part starts again at 0 |
+| 2nd | a large rebuild. The parts after it start again at 0 |
+| 1st | a new generation. 1.0.0.0 when flaggarr is stable |
 
-Pin a number in `compose.yaml` to stay on one version; `:latest` follows every
-release. A push to the `dev` branch becomes `:dev`
-only, for trying a change before it is released.
+To stay on one version, write that number in `compose.yaml`. `:latest` follows
+each release. A push to the `dev` branch makes only `:dev`, so you can try a
+change before the release.
 
-Do not put the version in an image tag by hand when you build yourself. A tag
-typed once stays where it was typed and then quietly disagrees with the code.
-`compose.example.yaml` pins no number for the same reason, so a plain build
-labels the image `dev`. To stamp the real number, let the build read the file:
+Do not write the version in an image tag manually when you build the image
+yourself. A manual tag does not change, and later it shows a different version
+than the code. Because of this, `compose.example.yaml` has no version number,
+and a usual build gives the image the label `dev`. To write the correct number,
+let the build read the file:
 
     docker compose build --build-arg VERSION="$(sed -n 's/^VERSION *= *"\([^"]*\)".*/\1/p' app/ui.py)"
 
-## Which user it runs as
-
-The container starts as root, hands `/config` to the user in `PUID`/`PGID`, and
-drops to that user before the program starts. They ship commented out, so out
-of the box it runs as root, which works everywhere but is more than it needs.
-Narrowing later costs nothing. Point them at the same account your other *arr
-containers use, one with read/write on the media library, because mkvpropedit
-writes into the files and the cleanup jobs move them. `compose.example.yaml`
-says how to find your own numbers.
-
-On a network share, ownership alone is not always enough: a folder created
-through the host's own file manager often follows an ACL rather than the Unix
-owner. If the program reports that `/config` is not writable even though the
-files belong to that user, give the user read and write on the folder in that
-file manager, applied to everything under it, and the same on the media share.
-
-## Sign-in
-
-A password is not optional. flaggarr writes into your media files and moves
-subtitles aside, so there is no mode where it runs without one at all.
-
-The first time you open the page it asks you to pick a password and offers
-nothing else: no settings, no jobs, and no data of any kind until there is
-one. There is no username - the password is the whole sign-in. Imports keep
-working while you are there, because the webhook from Radarr and Sonarr is not
-part of the page.
-
-After that the password is required from everywhere, the home network
-included. **Require sign-in on local network** on the Security page is on by
-default; turn it off to let the home network in without signing in, while
-anything further away still needs the password.
-
-What counts as the home network is the address the request really arrived from,
-read off the socket and never off a header, because `X-Forwarded-For` and
-`X-Real-IP` are written by whoever is talking to us. Private ranges, loopback
-and overlay networks like Tailscale count as local; a public address does not,
-so a router port-forwarding `:8899` straight to the container is treated as
-remote and still needs the password.
-
-One case the program cannot see through: if Docker publishes the port through
-its userland proxy, every request reaches the container from the bridge gateway
-and so looks local. That is the reason the switch starts on rather than off.
-
-After five wrong passwords in a row the address is locked out for five
-minutes, and if wrong passwords pour in from many addresses at once the sign-in
-closes for everyone for the same five minutes. Both are on by default and set
-under Security.
-
-**Log out** ends that session for good: a copy of the cookie taken earlier stops
-working too. **Sign out everyone** under Security ends every session at once,
-on every device and for every Plex account. Sign-in with Plex only finishes in
-the browser that started it.
-
-Forgot the password? Create an empty file `config/RESET_PASSWORD` and the next
-request sets a fresh random password, written to `config/NEW_PASSWORD.txt`.
-
 ## Notes
 
-* While Overview, Run, Log, Cleanup or Statistics is showing, the page keeps
-  one event stream open and fetches only when the server says something
-  changed: a job starting or finishing, an import arriving, the undo running.
-  If the stream cannot be held it falls back to fetching every five seconds
-  during a job and once a minute otherwise. A **Refresh** link at the bottom of
-  the menu fetches on demand.
-* `docker logs -f flaggarr` follows what the listener is doing; the same lines
-  are on the Log page.
-* The weekly check and the cleanup jobs are started from the Run page. To run
-  one from a shell instead:
+- When the page shows Overview, Run, Log, Cleanup or Statistics, it keeps one
+  event stream open. It gets new data only when the server tells it that
+  something changed: a job starts or stops, an import arrives, or an undo
+  operates. If the stream stops, the page gets new data every 5 seconds during a
+  job, and one time each minute at other times. The **Refresh** link at the
+  bottom of the menu gets new data when you click it.
+- `docker logs -f flaggarr` shows what the listener does. The Log page shows the
+  same lines.
+- You start the weekly scan and the cleanup jobs from the Run page. To start a
+  job from a shell, use this command:
 
       docker exec flaggarr sh /app/run_trashfiles_cleanup.sh apply
 
-  `apply` moves files to quarantine, `delete` removes them for good, and
-  anything else is a dry run. Started this way the job reads the same settings
-  as from the page, library paths included.
-* The About page links to README.md, REFERENCE.md and DEFAULTS.md on GitHub,
-  so the documentation you read is always the current one.
+  `apply` moves files to quarantine. `delete` removes them permanently. All
+  other values do a dry run. The job uses the same settings as the page.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. Refer to [LICENSE](LICENSE).
