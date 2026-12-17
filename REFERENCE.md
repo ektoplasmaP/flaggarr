@@ -207,10 +207,12 @@ the pickers, and add a case when the ranking changes.
 
 ### webhook_listener.py
 The container's main process. An HTTP server on 8899 that takes the webhook from
-Radarr/Sonarr, checks the file is under the media root, runs the flag script,
+Radarr/Sonarr, checks the file is under Movies root or Series root, runs the flag script,
 asks Plex to re-read the folder, and queues the Plex pass. `POST /subtitle` takes
 Bazarr's word that a subtitle arrived and queues the same Plex pass for that one
-file. Also serves the web
+file. A request over 2 MB is refused before it is read, a webhook from outside
+the home network is refused, and with **Require a key** on, one without the
+right `?key=` is refused too. Also serves the web
 page (through ui.py) and runs the weekly scheduler thread.
 
 ### ui.py and app/static/

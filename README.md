@@ -119,14 +119,22 @@ that is switched off change nothing, and that account follows your settings.
    shows anything else. After that a **Quick start** wizard asks
    four questions, and the rest of the page stays out of reach until it is
    finished or skipped.
-5. Fill in Connections (Plex, Radarr, Sonarr, Bazarr). Check **Media root**
-   under Media: nothing is touched outside it, so an import on a path it does
-   not cover is dropped. Then set your languages under Languages, and the track
-   types and codecs under Tracks.
+5. Fill in Connections (Plex, Radarr, Sonarr, Bazarr). A saved API key or
+   token is never shown again: the field stays empty, an empty field keeps the
+   saved key, a new one typed in replaces it, and **Remove** deletes it.
+   Under Media, **Media root** shows the library folders mounted in
+   `compose.yaml`. Set **Movies root** and **Series root** there, or let
+   **Fetch from Radarr** and **Fetch from Sonarr** fill them in. Nothing outside
+   them is touched, so an import on a path they do not cover is dropped. Then
+   set your languages under Languages, and the track types and codecs under
+   Tracks.
 6. In Radarr and Sonarr, add the webhook address shown under Automation, with
    the triggers On Import and On Upgrade. On Rename works too, which is worth
    having after a library reorganisation. Press Test there: **Last heard** under
    Automation -> Listener shows Radarr or Sonarr "just now" once it got through.
+   **Require a key** under the same heading makes the addresses carry a key, so
+   nobody else on the network can send fake imports. Switch it on before you
+   copy the addresses, or paste the new ones in again afterwards.
 7. If you use Bazarr, paste the command shown under Automation -> Listener ->
    Bazarr into Bazarr -> Settings -> Subtitles -> Post-processing and tick it
    on. Bazarr often finds subtitles hours after the import; with this, each one
@@ -162,10 +170,22 @@ pull. Your `compose.yaml` is gitignored, so your own paths stay out of the repo.
 footer on the page reads it directly, so the footer is always true. The build
 also stamps it onto the image as OCI metadata, which is what `docker inspect`
 and Container Manager report. The published image gets it from the same file:
-every push to `main` becomes `:latest` and also `:0.87.0` (whatever the
+every push to `main` becomes `:latest` and also `:0.86.13.0` (whatever the
 number is), and a number not released before gets a GitHub Release listing
-the merged changes. Pin a number in `compose.yaml` to stay on one version;
-`:latest` follows every release. A push to the `dev` branch becomes `:dev`
+the merged changes. A release that fixes a security problem is marked
+critical on GitHub.
+
+The number has four parts:
+
+| Part | Goes up for |
+|---|---|
+| 4th | fixes, security fixes and small corrections |
+| 3rd | a new feature or a clear improvement; the 4th part starts over at 0 |
+| 2nd | a larger rebuild; the parts after it start over at 0 |
+| 1st | a new generation; 1.0.0.0 once flaggarr counts as stable |
+
+Pin a number in `compose.yaml` to stay on one version; `:latest` follows every
+release. A push to the `dev` branch becomes `:dev`
 only, for trying a change before it is released.
 
 Do not put the version in an image tag by hand when you build yourself. A tag
@@ -217,6 +237,16 @@ remote and still needs the password.
 One case the program cannot see through: if Docker publishes the port through
 its userland proxy, every request reaches the container from the bridge gateway
 and so looks local. That is the reason the switch starts on rather than off.
+
+After five wrong passwords in a row the address is locked out for five
+minutes, and if wrong passwords pour in from many addresses at once the sign-in
+closes for everyone for the same five minutes. Both are on by default and set
+under Security.
+
+**Log out** ends that session for good: a copy of the cookie taken earlier stops
+working too. **Sign out everyone** under Security ends every session at once,
+on every device and for every Plex account. Sign-in with Plex only finishes in
+the browser that started it.
 
 Forgot the password? Create an empty file `config/RESET_PASSWORD` and the next
 request sets a fresh random password, written to `config/NEW_PASSWORD.txt`.

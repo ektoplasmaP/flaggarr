@@ -32,6 +32,7 @@ Everything else can stay as it is.
 | Setting | Default | Meaning |
 |---|---|---|
 | `listener` | on | accept imports from Radarr/Sonarr (the webhook) |
+| `webhook_key_on` | off | webhooks must carry `?key=` in the address, or they are turned away. The key is made the first time it is switched on, kept in settings.json, and shown in the addresses under Automation. Off by default, because switching it on means pasting the new addresses into Radarr, Sonarr and Bazarr |
 | `mkv_flags_audio` | on | write the default AUDIO flag into the mkv (mkvpropedit) |
 | `mkv_flags_subs` | on | write the default SUBTITLE flag into the mkv |
 | `plex_rescan` | on | step 2: ask Plex to re-read the folder after flagging |

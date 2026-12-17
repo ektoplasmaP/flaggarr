@@ -28,7 +28,7 @@ from datetime import datetime
 #   2nd part  a larger rebuild (the parts after it go back to 0)
 #   1st part  a new generation; 1.0.0.0 once flaggarr counts as stable
 # A critical fix is not a bigger step by itself: it gets the label "critical" on GitHub instead.
-VERSION = "0.86.13.0"
+VERSION = "0.86.13.1"
 
 # The program lives in the image (/app), everything this installation owns lives
 # in the mounted volume (/config): settings, logs, backups.
