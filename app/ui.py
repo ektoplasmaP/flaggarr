@@ -22,7 +22,7 @@ import subprocess
 import threading
 from datetime import datetime
 
-VERSION = "0.86.12.24"          # shown in the footer. Bumped on every delivered change, whatever file.
+VERSION = "0.86.12.25"          # shown in the footer. Bumped on every delivered change, whatever file.
 
 # The program lives in the image (/app), everything this installation owns lives
 # in the mounted volume (/config): settings, logs, backups.
@@ -793,7 +793,8 @@ def load_env():
 
 def env_status():
     d = read_env()
-    return [{"key": k, "label": r, "secret": secret, "value": d.get(k, "")} for k, r, secret in ENV_FIELDS]
+    return [{"key": k, "label": r, "secret": secret, "value": "" if secret else d.get(k, ""),
+             "set": bool(d.get(k))} for k, r, secret in ENV_FIELDS]   # a saved key or token is never sent back
 
 
 # id -> (title, url key, api key). The order is the order of the tabs.
@@ -807,7 +808,7 @@ SERVICES = [
 
 def services_status():
     d = read_env()
-    return [{"id": i, "label": r, "urlkey": u, "keykey": k, "url": d.get(u, ""), "key": d.get(k, ""),
+    return [{"id": i, "label": r, "urlkey": u, "keykey": k, "url": d.get(u, ""), "key": "", "has_key": bool(d.get(k)),
               "enabled": service_enabled(i, d)}
             for i, r, u, k in SERVICES]
 
@@ -871,7 +872,7 @@ def test_connection(service, url=None, key_name=None):
         return {"ok": False, "info": "unknown service"}
     d = read_env()
     url = (url if url is not None else d.get(row[2], "")).strip().rstrip("/")
-    key_name = (key_name if key_name is not None else d.get(row[3], "")).strip()
+    key_name = (key_name or d.get(row[3], "")).strip()      # an empty field tests the saved key
     if not url:
         return {"ok": False, "info": "no address"}
     if not key_name:
@@ -3087,7 +3088,7 @@ def handle_post(h, body, log):
         log("UI: settings saved " + json.dumps({k: data[k] for k in data if k in s}, ensure_ascii=False))
         reply = {"ok": True, "settings": s}
     elif p == "/api/connections":
-        d = {k: data[k] for k, _, _ in ENV_FIELDS if k in data}
+        d = {k: data[k] for k, _, secret in ENV_FIELDS if k in data and (not secret or str(data[k]).strip())}   # an empty key field keeps the saved key
         d.update({k: str(data[k]) for k in data if k.endswith("_ENABLED")})
         save_env(d)
         _icon_cache.clear()
